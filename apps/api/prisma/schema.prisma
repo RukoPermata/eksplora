@@ -1,0 +1,11 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Model entitas (users, roles, tourism_items, categories, districts, facilities,
+// ai_recommendation_logs, analytics, audit_logs) akan didefinisikan pada tahap skema database.

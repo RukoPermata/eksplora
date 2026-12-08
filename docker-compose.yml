@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: eksplora-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_dev_password
+      MYSQL_DATABASE: eksplora_db
+      MYSQL_USER: eksplora
+      MYSQL_PASSWORD: eksplora_dev_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - eksplora_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_dev_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  eksplora_mysql_data:

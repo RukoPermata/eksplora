@@ -1,0 +1,26 @@
+{
+  "name": "eksplora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eksplora — Platform Informasi dan Eksplorasi Pariwisata Berbasis AI",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel -r dev",
+    "dev:web": "pnpm --filter @eksplora/web dev",
+    "dev:api": "pnpm --filter @eksplora/api dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @eksplora/web build",
+    "build:api": "pnpm --filter @eksplora/api build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d mysql",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @eksplora/api prisma:generate",
+    "db:migrate": "pnpm --filter @eksplora/api prisma:migrate"
+  }
+}
