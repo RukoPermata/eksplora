@@ -79,7 +79,7 @@ export function ExploreClient() {
       })
       .catch(() => {
         if (active) {
-          setErrorMsg('Gagal memuat data master. Pastikan backend apps/api berjalan di port 4000.');
+          setErrorMsg('Pilihan filter belum bisa dimuat. Coba muat ulang halaman.');
         }
       });
     return () => {
@@ -109,7 +109,7 @@ export function ExploreClient() {
       })
       .catch(() => {
         if (!active) return;
-        setErrorMsg('Gagal mengambil data pariwisata dari API. Pastikan pnpm dev:api aktif.');
+        setErrorMsg('Daftar wisata belum bisa dimuat. Coba muat ulang halaman.');
         setItems([]);
         setTotalCount(0);
       })
@@ -188,23 +188,23 @@ export function ExploreClient() {
       >
         <div className="max-w-2xl space-y-2">
           <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
-            Direktori & Pencarian Multi-Filter • {siteConfig.regionName}
+            Jelajahi {siteConfig.regionName}
           </p>
           <h1 className="font-editorial text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             {selectedType === 'ALL'
-              ? 'Jelajahi Seluruh Potensi Wisata'
+              ? 'Temukan destinasi dan pengalaman'
               : DOMAIN_META_MAP[selectedType].label}
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             {selectedType === 'ALL'
-              ? 'Data langsung dari PostgreSQL Supabase untuk 6 domain pariwisata: objek wisata, kuliner, akomodasi, transportasi, pemandu, dan event.'
+              ? 'Cari tempat wisata, kuliner, penginapan, transportasi, pemandu, dan acara sesuai rencana perjalananmu.'
               : DOMAIN_META_MAP[selectedType].tagline}
           </p>
         </div>
 
         <Link
           href="/recommendations"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--highlight)] px-5 text-sm font-bold text-foreground transition-colors hover:bg-[var(--highlight-hover)]"
         >
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           Bingung? Coba Rekomendasi AI
@@ -219,7 +219,7 @@ export function ExploreClient() {
           className={cn(
             'shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors',
             selectedType === 'ALL'
-              ? 'bg-primary text-primary-foreground'
+              ? 'bg-[var(--highlight)] text-foreground'
               : 'border border-border bg-surface text-foreground hover:border-primary/40',
           )}
         >
@@ -236,7 +236,7 @@ export function ExploreClient() {
               className={cn(
                 'shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors',
                 active
-                  ? 'bg-primary text-primary-foreground'
+                  ? 'bg-[var(--highlight)] text-foreground'
                   : 'border border-border bg-surface text-foreground hover:border-primary/40',
               )}
             >
@@ -294,7 +294,7 @@ export function ExploreClient() {
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <aside
           className={cn(
-            'space-y-6 rounded-3xl border border-border bg-surface p-6 lg:col-span-3 lg:block lg:self-start',
+            'space-y-6 rounded-3xl bg-surface-muted p-6 lg:col-span-3 lg:block lg:self-start',
             mobileFilterOpen ? 'block' : 'hidden',
           )}
         >
@@ -374,7 +374,7 @@ export function ExploreClient() {
                     className={cn(
                       'cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
                       active
-                        ? 'bg-primary text-primary-foreground'
+                        ? 'bg-[var(--highlight)] text-foreground'
                         : 'border border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
                     )}
                   >
@@ -390,8 +390,8 @@ export function ExploreClient() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
               {loading ? (
-                'Memuat data dari PostgreSQL...'
-              ) : (
+                'Memuat hasil pencarian…'
+              ) : errorMsg ? null : (
                 <>
                   Menampilkan <strong className="text-foreground">{totalCount}</strong> hasil
                   terverifikasi
@@ -436,7 +436,7 @@ export function ExploreClient() {
                 />
               ))}
             </div>
-          ) : items.length > 0 ? (
+          ) : errorMsg ? null : items.length > 0 ? (
             <div ref={gridRef} className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((item) => (
                 <TourismCard key={item.id} item={item} />

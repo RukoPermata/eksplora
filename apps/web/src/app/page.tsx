@@ -3,7 +3,6 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Compass,
   MapPin,
   Sparkles,
 } from 'lucide-react';
@@ -20,12 +19,6 @@ import {
   fetchTourismList,
   requestRecommendations,
 } from '@/lib/tourism-api';
-import type {
-  PublicDistrict,
-  PublicRecommendationEntry,
-  PublicTourismItem,
-  TourismItemType,
-} from '@eksplora/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,37 +76,19 @@ const MORE_TO_EXPLORE_CARDS = [
 ];
 
 export default async function HomePage() {
-  let districts: PublicDistrict[] = [];
-  let domainCounts: Record<TourismItemType, number> = {
-    DESTINATION: 0,
-    CULINARY: 0,
-    ACCOMMODATION: 0,
-    TRANSPORTATION: 0,
-    TOUR_GUIDE: 0,
-    EVENT: 0,
-  };
-  let destinations: PublicTourismItem[] = [];
-  let initialMatch: PublicRecommendationEntry | null = null;
-  let apiOffline = false;
-
-  try {
-    const [master, destRes, aiRes] = await Promise.all([
-      fetchMasterData(),
-      fetchTourismList({ type: 'DESTINATION', limit: 6, sort: 'popular' }),
-      requestRecommendations({
-        interests: ['alam', 'danau'],
-        preferredTypes: ['DESTINATION'],
-        budgetMax: 150000,
-        travelGroup: 'FAMILY',
-      }),
-    ]);
-    districts = master.districts;
-    domainCounts = master.domainCounts;
-    destinations = destRes.items;
-    initialMatch = aiRes.items[0] ?? null;
-  } catch {
-    apiOffline = true;
-  }
+  const [master, listing, recommendations] = await Promise.allSettled([
+    fetchMasterData(),
+    fetchTourismList({ type: 'DESTINATION', limit: 6, sort: 'popular' }),
+    requestRecommendations({
+      interests: ['alam', 'danau'],
+      preferredTypes: ['DESTINATION'],
+      budgetMax: 150000,
+      travelGroup: 'FAMILY',
+    }),
+  ]);
+  const districts = master.status === 'fulfilled' ? master.value.districts : [];
+  const destinations = listing.status === 'fulfilled' ? listing.value.items : [];
+  const initialMatch = recommendations.status === 'fulfilled' ? recommendations.value.items[0] ?? null : null;
 
   const leadDestination = destinations[0];
   const stackedDestinations = destinations.slice(1, 3);
@@ -121,13 +96,13 @@ export default async function HomePage() {
 
   return (
     <HomeMotionOrchestrator>
-      <div id="top" className="flex min-h-screen flex-col bg-background text-foreground">
+      <div id="top" className="public-theme flex min-h-screen flex-col bg-background text-foreground">
         {/* A. Navigation Bar */}
-        <Navbar transparentOnTop />
+        <Navbar />
 
-        <main className="flex-1">
+        <main className="flex-1 pt-20">
           {/* B. Hero Section */}
-          <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-dark-charcoal pb-16 pt-24">
+          <section className="relative mx-4 flex min-h-[min(72svh,760px)] items-center overflow-hidden rounded-[28px] bg-dark-charcoal py-14 sm:mx-6 lg:mx-8">
             <div
               data-gsap="parallax-bg"
               data-parallax-speed="10"
@@ -141,27 +116,18 @@ export default async function HomePage() {
               />
             </div>
             <div
-              className="absolute inset-0 bg-gradient-to-r from-dark-charcoal/90 via-dark-charcoal/65 to-dark-charcoal/30"
+              className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/60 to-slate-950/55"
               aria-hidden="true"
             />
 
-            <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
-              <div className="flex max-w-3xl flex-col gap-6">
-                <div
-                  data-gsap="hero-item"
-                  className="inline-flex items-center gap-2 self-start rounded-full border border-white/25 bg-dark-charcoal/75 px-4 py-1.5 backdrop-blur-sm"
-                >
-                  <Compass className="h-4 w-4 text-inverse-primary" aria-hidden="true" />
-                  <span className="text-xs font-semibold tracking-[0.025em] text-white">
-                    {siteConfig.tagline} • {siteConfig.regionName}
-                  </span>
-                </div>
-
+            <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-7 px-4 text-center sm:px-6 lg:px-8">
+              <div className="flex flex-col items-center gap-5">
                 <h1
                   data-gsap="hero-item"
-                  className="font-editorial text-[34px] font-bold leading-[1.15] tracking-[-0.02em] text-white text-balance sm:text-5xl lg:text-[64px] lg:leading-[72px]"
+                  className="text-[clamp(2rem,5.5vw,5.25rem)] font-normal leading-[1.12] tracking-[-0.04em] text-white text-balance"
                 >
-                  Temukan Pesona Tersembunyi di {siteConfig.regionName}.
+                  Temukan pesona<br />
+                  <strong className="font-bold">{siteConfig.regionName}</strong>
                 </h1>
 
                 <p
@@ -171,34 +137,24 @@ export default async function HomePage() {
                   Jelajahi Puncak Lawang, Danau Maninjau, Ngarai Sianok, kuliner khas Minang, dan
                   susun perjalanan terbaik bersama {siteConfig.appName}.
                 </p>
-
-                <div data-gsap="hero-item" className="flex flex-wrap items-center gap-4">
-                  <Link
-                    href="#destinations"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-8 text-sm font-semibold text-accent-foreground transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <span>Jelajahi Sekarang</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-
-                  <Link
-                    href="#ai-recommendation"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/40 bg-white/15 px-8 text-sm font-semibold text-white backdrop-blur-sm transition-colors duration-150 hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    <span>Temukan dengan AI</span>
-                  </Link>
-                </div>
               </div>
 
-              <div data-gsap="hero-item">
+              <div data-gsap="hero-item" className="w-full max-w-4xl">
                 <HeroSearchBar />
               </div>
 
+              <div data-gsap="hero-item" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-white">
+                <Link href="#destinations" className="inline-flex min-h-11 items-center gap-2 hover:underline">
+                  Jelajahi Sekarang <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link href="#ai-recommendation" className="inline-flex min-h-11 items-center gap-2 hover:underline">
+                  <Sparkles size={16} aria-hidden="true" /> Temukan dengan AI
+                </Link>
+              </div>
               <a
                 href="#categories"
                 data-gsap="hero-item"
-                className="inline-flex items-center gap-2 self-start pt-2 text-white/85 transition-colors duration-150 hover:text-white"
+                className="inline-flex items-center gap-2 text-white transition-colors duration-150 hover:text-white"
               >
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/40">
                   <ArrowDown data-gsap="scroll-float" className="h-3.5 w-3.5" aria-hidden="true" />
@@ -210,12 +166,10 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {apiOffline && (
+          {(master.status === 'rejected' || listing.status === 'rejected') && (
             <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="rounded-xl border border-accent/35 bg-surface-muted px-5 py-4 text-sm text-foreground">
-                <strong>Backend API belum terjangkau.</strong> Jalankan{' '}
-                <code className="rounded bg-surface px-1.5 py-0.5 text-xs">pnpm dev:api</code> agar
-                data live dari PostgreSQL Supabase tampil di halaman ini.
+                Sebagian informasi wisata belum bisa dimuat. Coba muat ulang halaman.
               </div>
             </div>
           )}
@@ -225,19 +179,15 @@ export default async function HomePage() {
             <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
               <div
                 data-gsap="reveal"
-                className="flex flex-col justify-between gap-4 md:flex-row md:items-end"
+                className="flex flex-col items-center gap-3 text-center"
               >
                 <div className="flex max-w-2xl flex-col gap-2">
-                  <span className="text-xs font-semibold tracking-wider text-accent uppercase">
-                    Tema Terkurasi
-                  </span>
                   <h2 className="font-editorial text-[28px] font-semibold leading-[1.2] tracking-[-0.02em] text-foreground lg:text-4xl">
-                    Jelajahi Berdasarkan Kategori
+                    Jelajahi wisata
                   </h2>
                 </div>
                 <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                  Enam domain pariwisata terpadu {siteConfig.regionName} langsung dari database
-                  resmi Eksplora.
+                  Pilih pengalaman yang ingin kamu temukan di {siteConfig.regionName}.
                 </p>
               </div>
 
@@ -246,13 +196,13 @@ export default async function HomePage() {
                 className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3"
               >
                 {TOURISM_DOMAINS.map((domain) => {
-                  const count = domainCounts[domain.type] ?? 0;
+                  const count = master.status === 'fulfilled' ? master.value.domainCounts[domain.type] : null;
                   return (
                     <Link
                       key={domain.type}
                       href={`/explore?type=${domain.type}`}
                       data-gsap="stagger-item"
-                      className={`group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-lg bg-gradient-to-br p-6 ${domain.gradient} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+                      className={`group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl bg-gradient-to-br p-6 ${domain.gradient} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
                     >
                       <img
                         src={domain.imageUrl}
@@ -267,7 +217,7 @@ export default async function HomePage() {
                       <div className="relative z-10 flex items-end justify-between gap-2">
                         <div className="flex flex-col gap-1">
                           <span className="text-xs font-semibold tracking-[0.025em] text-white/90">
-                            {count} Pilihan Terverifikasi
+                            {count == null ? 'Lihat kategori' : `${count} pilihan terverifikasi`}
                           </span>
                           <h3 className="font-editorial text-[22px] font-semibold leading-snug text-white">
                             {domain.label}
@@ -316,7 +266,7 @@ export default async function HomePage() {
                 {leadDestination && (
                   <article
                     data-gsap="stagger-item"
-                    className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface lg:col-span-7"
+                    className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-surface lg:col-span-7"
                   >
                     <div
                       className={`aspect-[16/10] w-full overflow-hidden bg-gradient-to-br ${DOMAIN_META_MAP[leadDestination.itemType].gradient}`}
@@ -364,7 +314,7 @@ export default async function HomePage() {
                     <article
                       key={item.id}
                       data-gsap="stagger-item"
-                      className="group flex flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface sm:flex-row"
+                      className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-surface sm:flex-row"
                     >
                       <div
                         className={`aspect-[4/3] overflow-hidden bg-gradient-to-br sm:aspect-auto sm:w-2/5 ${DOMAIN_META_MAP[item.itemType].gradient}`}
@@ -407,7 +357,7 @@ export default async function HomePage() {
               {wideDestination && (
                 <article
                   data-gsap="reveal"
-                  className="group grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-surface lg:grid-cols-12"
+                  className="group grid grid-cols-1 overflow-hidden rounded-3xl border border-border bg-surface lg:grid-cols-12"
                 >
                   <div
                     className={`aspect-[16/10] overflow-hidden bg-gradient-to-br lg:col-span-5 lg:aspect-auto ${DOMAIN_META_MAP[wideDestination.itemType].gradient}`}
@@ -454,7 +404,7 @@ export default async function HomePage() {
           <AiSpotlightSection districts={districts} initialMatch={initialMatch} />
 
           {/* F. More to Explore */}
-          <section id="more-to-explore" className="scroll-mt-18 bg-background py-16 lg:py-20">
+          <section id="more-to-explore" className="scroll-mt-18 bg-surface-muted py-16 lg:py-20">
             <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
               <div
                 data-gsap="reveal"
@@ -482,7 +432,7 @@ export default async function HomePage() {
                   <article
                     key={card.title}
                     data-gsap="stagger-item"
-                    className="group flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-surface"
+                    className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-surface"
                   >
                     <div className="flex flex-col gap-4">
                       <div
@@ -550,7 +500,7 @@ export default async function HomePage() {
               </p>
               <Link
                 href="/explore"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-8 text-sm font-semibold text-accent-foreground transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--highlight)] px-8 text-sm font-semibold text-slate-950 transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <span>Mulai Menjelajahi</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

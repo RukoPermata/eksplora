@@ -23,7 +23,7 @@ export function HeroSearchBar() {
     <form
       id="hero-search"
       onSubmit={handleSubmit}
-      className="grid w-full max-w-4xl scroll-mt-24 grid-cols-1 items-center gap-2 rounded-lg border border-border bg-surface p-2 text-foreground shadow-lg md:grid-cols-12"
+      className="grid w-full max-w-4xl scroll-mt-24 grid-cols-1 items-center gap-2 rounded-[28px] border border-border bg-surface p-2 text-foreground shadow-lg md:grid-cols-12 md:rounded-full"
     >
       <label className="flex items-center gap-2.5 px-4 py-2 md:col-span-6">
         <Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -31,9 +31,9 @@ export function HeroSearchBar() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari kawah, air terjun, desa budaya, kuliner..."
+          placeholder="Cari destinasi, kuliner, atau penginapan…"
           aria-label="Cari destinasi wisata"
-          className="w-full border-0 bg-transparent p-0 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0"
+          className="w-full border-0 bg-transparent p-0 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
         />
       </label>
 
@@ -43,7 +43,7 @@ export function HeroSearchBar() {
           value={selectedType}
           onChange={(e) => setSelectedType(e.target.value)}
           aria-label="Filter kategori"
-          className="w-full cursor-pointer border-0 bg-transparent p-0 text-base text-foreground focus:outline-none focus:ring-0"
+          className="w-full cursor-pointer border-0 bg-transparent p-0 text-base text-foreground focus-visible:ring-2 focus-visible:ring-primary"
         >
           <option value="ALL">Semua Kategori</option>
           {TOURISM_DOMAINS.map((domain) => (
@@ -57,7 +57,7 @@ export function HeroSearchBar() {
       <div className="flex justify-end md:col-span-3">
         <button
           type="submit"
-          className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--highlight)] px-6 text-sm font-bold text-foreground transition-colors duration-150 hover:bg-[var(--highlight-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Cari
         </button>

@@ -8,10 +8,6 @@ import { EksploraLogoMark } from '@/components/layout/logo-mark';
 import { siteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
-interface NavbarProps {
-  transparentOnTop?: boolean;
-}
-
 interface NavItem {
   href: string;
   label: string;
@@ -50,27 +46,17 @@ const NAV_LINKS: NavItem[] = [
   },
 ];
 
-function NavbarInner({ transparentOnTop = false }: NavbarProps) {
+function NavbarInner() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentType = searchParams.get('type');
 
-  const [scrolled, setScrolled] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   React.useEffect(() => {
     setMobileOpen(false);
   }, [pathname, currentType]);
-
-  const isTransparent = transparentOnTop && !scrolled && !mobileOpen;
 
   const handleSearchClick = () => {
     if (pathname === '/') {
@@ -94,26 +80,19 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
   };
 
   return (
-    <header
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-colors duration-250 ease-out',
-        isTransparent
-          ? 'bg-gradient-to-b from-dark-charcoal/80 to-transparent text-white'
-          : 'bg-primary text-primary-foreground shadow-md',
-      )}
-    >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+    <header className="fixed inset-x-4 top-3 z-50 mx-auto max-w-7xl rounded-[32px] bg-[#f3f5f4] text-foreground shadow-sm sm:inset-x-6 lg:inset-x-8">
+      <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="flex items-center gap-2 rounded-sm text-foreground"
         >
           <EksploraLogoMark />
-          <span className="font-editorial text-xl font-semibold leading-none tracking-tight">
+          <span className="text-xl font-bold leading-none tracking-tight">
             {siteConfig.appName}
           </span>
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-4 lg:flex xl:gap-7">
           {NAV_LINKS.map((item) => {
             const isActive = item.match(pathname, currentType);
             return (
@@ -123,7 +102,7 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   'inline-flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] transition-colors duration-150',
-                  isActive ? 'text-inverse-primary underline underline-offset-8' : 'text-white/90 hover:text-white',
+                  isActive ? 'text-primary underline underline-offset-8' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.hasSparkle && <Sparkles className="h-4 w-4" aria-hidden="true" />}
@@ -138,14 +117,14 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
             type="button"
             onClick={handleSearchClick}
             aria-label="Cari destinasi"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-white/15 text-white transition-colors duration-150 hover:bg-white/25"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-foreground transition-colors hover:bg-surface-muted"
           >
             <Search className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
 
           <Link
             href="/explore"
-            className="hidden h-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-primary px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-hover sm:inline-flex"
+            className="hidden h-10 shrink-0 items-center justify-center rounded-full bg-[var(--highlight)] px-5 text-sm font-bold text-foreground transition-colors hover:bg-[var(--highlight-hover)] sm:inline-flex"
           >
             Jelajahi Destinasi
           </Link>
@@ -155,7 +134,7 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/15 lg:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-foreground transition-colors hover:bg-surface-muted lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -163,7 +142,7 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-white/15 bg-primary px-4 pb-6 pt-4 text-white lg:hidden">
+        <div className="border-t border-border px-4 pb-6 pt-4 text-foreground lg:hidden">
           <nav aria-label="Navigasi mobile" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const isActive = item.match(pathname, currentType);
@@ -175,8 +154,8 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
                   className={cn(
                     'flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold',
                     isActive
-                      ? 'bg-white/15 text-inverse-primary'
-                      : 'text-white/90 hover:bg-white/10 hover:text-white',
+                      ? 'bg-white text-primary'
+                      : 'text-muted-foreground hover:bg-white',
                   )}
                 >
                   {item.hasSparkle && <Sparkles className="h-4 w-4" aria-hidden="true" />}
@@ -185,18 +164,18 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
               );
             })}
           </nav>
-          <div className="mt-4 grid gap-2 border-t border-white/15 pt-4">
+          <div className="mt-4 grid gap-2 border-t border-border pt-4">
             <Link
               href="/explore"
               onClick={() => setMobileOpen(false)}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-white"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--highlight)] px-5 text-sm font-bold text-foreground"
             >
               Jelajahi Destinasi
             </Link>
             <Link
               href="/admin/login"
               onClick={() => setMobileOpen(false)}
-              className="inline-flex h-11 items-center justify-center rounded-full border border-white/30 px-5 text-sm font-semibold text-white hover:bg-white/10"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-semibold text-foreground hover:bg-white"
             >
               Portal Pengelola / CMS
             </Link>
@@ -207,21 +186,10 @@ function NavbarInner({ transparentOnTop = false }: NavbarProps) {
   );
 }
 
-export function Navbar({ transparentOnTop = false }: NavbarProps) {
+export function Navbar() {
   return (
-    <React.Suspense
-      fallback={
-        <header
-          className={cn(
-            'fixed inset-x-0 top-0 z-50 h-[72px]',
-            transparentOnTop
-              ? 'bg-gradient-to-b from-dark-charcoal/80 to-transparent'
-              : 'bg-primary shadow-md',
-          )}
-        />
-      }
-    >
-      <NavbarInner transparentOnTop={transparentOnTop} />
+    <React.Suspense fallback={null}>
+      <NavbarInner />
     </React.Suspense>
   );
 }

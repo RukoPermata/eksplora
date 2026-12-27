@@ -8,9 +8,9 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div id="top" className="flex min-h-screen flex-col bg-background text-foreground">
+    <div id="top" className="public-theme flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex-1 pt-[72px]">
+      <main className="flex-1 pt-20">
         <PublicMotionShell>{children}</PublicMotionShell>
       </main>
       <Footer />

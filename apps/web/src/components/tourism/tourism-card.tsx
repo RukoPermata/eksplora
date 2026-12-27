@@ -70,7 +70,7 @@ export function TourismCard({ item, variant = 'standard', className }: TourismCa
     <Link
       href={`/destinations/${item.slug}`}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_12px_30px_rgba(18,61,50,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'group flex flex-col overflow-hidden rounded-3xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_12px_30px_rgba(18,61,50,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
     >
@@ -104,12 +104,12 @@ export function TourismCard({ item, variant = 'standard', className }: TourismCa
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1 truncate">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
             {item.districtName}
           </span>
-          <span className="shrink-0 font-medium text-secondary">{item.categoryName}</span>
+          <span className="font-medium text-secondary">{item.categoryName}</span>
         </div>
 
         <h3 className="font-editorial mt-2 text-xl font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
@@ -119,7 +119,7 @@ export function TourismCard({ item, variant = 'standard', className }: TourismCa
           {item.summary}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
+        <div className="my-4 flex flex-wrap gap-1.5">
           {item.facilities.slice(0, 3).map((facility) => (
             <span
               key={facility}
@@ -130,7 +130,7 @@ export function TourismCard({ item, variant = 'standard', className }: TourismCa
           ))}
         </div>
 
-        <div className="mt-auto flex items-center justify-between border-t border-border/80 pt-4 text-xs">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/80 pt-4 text-xs">
           <span className="font-semibold text-foreground">{formatPriceRange(item)}</span>
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
             Detail

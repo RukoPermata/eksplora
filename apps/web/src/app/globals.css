@@ -95,3 +95,34 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.public-theme {
+  --background: #fff;
+  --highlight: #e0f878;
+  --highlight-hover: #cbed4e;
+  --foreground: #152321;
+  --surface-muted: #e6f4fc;
+  --surface-container: #edf5f8;
+  --surface-container-high: #d7e8ef;
+  --surface-dim: #eef3f5;
+  --primary: #173b36;
+  --primary-hover: #25564f;
+  --accent: #236052;
+  --accent-hover: #174438;
+  --border: #d8e1df;
+  --muted-foreground: #465955;
+}
+
+.public-theme .font-editorial {
+  font-family: var(--font-sans);
+  letter-spacing: -0.035em;
+}
+
+.public-theme :focus-visible {
+  outline: 3px solid #16708a;
+  outline-offset: 3px;
+}
+
+.public-theme [id] {
+  scroll-margin-top: 88px;
+}
