@@ -3,7 +3,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { type TourismItemType } from '@eksplora/types';
+import type {
+  MasterDataPayload,
+  PublicTourismItem,
+  TourismItemType,
+} from '@eksplora/types';
 import gsap from 'gsap';
 import { Filter, RotateCcw, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { TourismCard } from '@/components/tourism/tourism-card';
@@ -11,11 +15,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DOMAIN_META_MAP,
-  MOCK_DISTRICTS,
-  MOCK_FACILITIES,
-  MOCK_TOURISM_ITEMS,
   TOURISM_DOMAINS,
-} from '@/data/mock-tourism';
+  fetchMasterData,
+  fetchTourismList,
+} from '@/lib/tourism-api';
 import { siteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -31,6 +34,7 @@ export function ExploreClient() {
   const initialMaxPrice = searchParams.get('maxPrice') ?? 'ALL';
 
   const [query, setQuery] = React.useState(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = React.useState(initialQuery);
   const [selectedType, setSelectedType] = React.useState<TourismItemType | 'ALL'>(
     initialType && initialType in DOMAIN_META_MAP ? initialType : 'ALL',
   );
@@ -39,6 +43,12 @@ export function ExploreClient() {
   const [selectedFacilities, setSelectedFacilities] = React.useState<string[]>([]);
   const [sortBy, setSortBy] = React.useState<SortOption>('popular');
   const [mobileFilterOpen, setMobileFilterOpen] = React.useState(false);
+
+  const [master, setMaster] = React.useState<MasterDataPayload | null>(null);
+  const [items, setItems] = React.useState<PublicTourismItem[]>([]);
+  const [totalCount, setTotalCount] = React.useState<number>(0);
+  const [loading, setLoading] = React.useState<boolean>(true);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     const paramType = searchParams.get('type') as TourismItemType | null;
@@ -51,8 +61,79 @@ export function ExploreClient() {
       setSelectedType('ALL');
     }
     setQuery(paramQuery);
+    setDebouncedQuery(paramQuery);
     setMaxPrice(paramPrice);
   }, [searchParams]);
+
+  React.useEffect(() => {
+    const handle = window.setTimeout(() => setDebouncedQuery(query), 280);
+    return () => window.clearTimeout(handle);
+  }, [query]);
+
+  // Ambil master data sekali dari backend REST API
+  React.useEffect(() => {
+    let active = true;
+    fetchMasterData()
+      .then((data) => {
+        if (active) setMaster(data);
+      })
+      .catch(() => {
+        if (active) {
+          setErrorMsg('Gagal memuat data master. Pastikan backend apps/api berjalan di port 4000.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Ambil daftar pariwisata setiap kali filter berubah
+  React.useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setErrorMsg(null);
+
+    fetchTourismList({
+      q: debouncedQuery,
+      type: selectedType,
+      districtSlug,
+      maxPrice,
+      facilities: selectedFacilities,
+      sort: sortBy,
+      limit: 50,
+    })
+      .then((res) => {
+        if (!active) return;
+        setItems(res.items);
+        setTotalCount(res.total);
+      })
+      .catch(() => {
+        if (!active) return;
+        setErrorMsg('Gagal mengambil data pariwisata dari API. Pastikan pnpm dev:api aktif.');
+        setItems([]);
+        setTotalCount(0);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [debouncedQuery, selectedType, districtSlug, maxPrice, selectedFacilities, sortBy]);
+
+  React.useEffect(() => {
+    if (loading || !gridRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cards = gridRef.current.children;
+    if (cards.length === 0) return;
+
+    gsap.fromTo(
+      cards,
+      { opacity: 0.25, y: 16 },
+      { opacity: 1, y: 0, duration: 0.42, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' },
+    );
+  }, [items, loading]);
 
   const syncUrlParams = React.useCallback(
     (nextType: TourismItemType | 'ALL', nextQuery: string, nextMaxPrice: string) => {
@@ -71,14 +152,15 @@ export function ExploreClient() {
     syncUrlParams(type, query, maxPrice);
   };
 
-  const toggleFacility = (facility: string) => {
+  const toggleFacility = (slug: string) => {
     setSelectedFacilities((prev) =>
-      prev.includes(facility) ? prev.filter((item) => item !== facility) : [...prev, facility],
+      prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug],
     );
   };
 
   const resetFilters = () => {
     setQuery('');
+    setDebouncedQuery('');
     setSelectedType('ALL');
     setDistrictSlug('ALL');
     setMaxPrice('ALL');
@@ -87,60 +169,9 @@ export function ExploreClient() {
     router.replace('/explore', { scroll: false });
   };
 
-  React.useEffect(() => {
-    if (!gridRef.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cards = gridRef.current.children;
-    if (cards.length === 0) return;
-
-    gsap.fromTo(
-      cards,
-      { opacity: 0.25, y: 16 },
-      { opacity: 1, y: 0, duration: 0.42, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' },
-    );
-  }, [selectedType, districtSlug, maxPrice, sortBy]);
-
-  const filteredItems = React.useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-
-    return MOCK_TOURISM_ITEMS.filter((item) => {
-      if (selectedType !== 'ALL' && item.itemType !== selectedType) return false;
-      if (districtSlug !== 'ALL' && item.districtSlug !== districtSlug) return false;
-
-      if (maxPrice !== 'ALL') {
-        const limit = Number(maxPrice);
-        if (!Number.isNaN(limit) && item.priceMin > limit) return false;
-      }
-
-      if (
-        selectedFacilities.length > 0 &&
-        !selectedFacilities.every((facility) => item.facilities.includes(facility))
-      ) {
-        return false;
-      }
-
-      if (normalizedQuery) {
-        const haystack = [
-          item.title,
-          item.summary,
-          item.description,
-          item.categoryName,
-          item.districtName,
-          ...item.tags,
-          ...item.facilities,
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!haystack.includes(normalizedQuery)) return false;
-      }
-
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'rating') return b.rating - a.rating;
-      if (sortBy === 'price_asc') return a.priceMin - b.priceMin;
-      return b.viewCount - a.viewCount;
-    });
-  }, [query, selectedType, districtSlug, maxPrice, selectedFacilities, sortBy]);
+  const totalAllDomains = master
+    ? Object.values(master.domainCounts).reduce((sum, n) => sum + n, 0)
+    : totalCount;
 
   const activeFilterCount =
     (selectedType !== 'ALL' ? 1 : 0) +
@@ -151,7 +182,6 @@ export function ExploreClient() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
-      {/* Header Editorial */}
       <div
         data-gsap="reveal"
         className="flex flex-col gap-5 border-b border-border pb-8 md:flex-row md:items-end md:justify-between"
@@ -167,7 +197,7 @@ export function ExploreClient() {
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             {selectedType === 'ALL'
-              ? 'Saring objek wisata, kuliner, akomodasi, transportasi, pemandu, dan event berdasarkan lokasi, anggaran, serta fasilitas.'
+              ? 'Data langsung dari PostgreSQL Supabase untuk 6 domain pariwisata: objek wisata, kuliner, akomodasi, transportasi, pemandu, dan event.'
               : DOMAIN_META_MAP[selectedType].tagline}
           </p>
         </div>
@@ -193,10 +223,10 @@ export function ExploreClient() {
               : 'border border-border bg-surface text-foreground hover:border-primary/40',
           )}
         >
-          Semua ({MOCK_TOURISM_ITEMS.length})
+          Semua ({totalAllDomains})
         </button>
         {TOURISM_DOMAINS.map((domain) => {
-          const count = MOCK_TOURISM_ITEMS.filter((i) => i.itemType === domain.type).length;
+          const count = master?.domainCounts[domain.type] ?? 0;
           const active = selectedType === domain.type;
           return (
             <button
@@ -229,7 +259,7 @@ export function ExploreClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nama tempat, kuliner, kecamatan, atau kata kunci (mis. pantai, kopi, batik)..."
+            placeholder="Cari Puncak Lawang, Maninjau, Itiak Lado Mudo, Ngarai Sianok..."
             className="h-12 w-full rounded-2xl border border-border bg-surface pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
@@ -260,7 +290,7 @@ export function ExploreClient() {
         </div>
       </div>
 
-      {/* Main Content: Filter Sidebar + Results Grid */}
+      {/* Main Content */}
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <aside
           className={cn(
@@ -286,7 +316,10 @@ export function ExploreClient() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="district-filter" className="block text-xs font-semibold text-foreground uppercase tracking-wider">
+            <label
+              htmlFor="district-filter"
+              className="block text-xs font-semibold tracking-wider text-foreground uppercase"
+            >
               Lokasi / Kecamatan
             </label>
             <select
@@ -296,7 +329,7 @@ export function ExploreClient() {
               className="h-11 w-full cursor-pointer rounded-xl border border-border bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none"
             >
               <option value="ALL">Semua Kecamatan</option>
-              {MOCK_DISTRICTS.map((district) => (
+              {(master?.districts ?? []).map((district) => (
                 <option key={district.slug} value={district.slug}>
                   {district.name}
                 </option>
@@ -305,7 +338,10 @@ export function ExploreClient() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="budget-filter" className="block text-xs font-semibold text-foreground uppercase tracking-wider">
+            <label
+              htmlFor="budget-filter"
+              className="block text-xs font-semibold tracking-wider text-foreground uppercase"
+            >
               Anggaran Maksimal
             </label>
             <select
@@ -327,13 +363,13 @@ export function ExploreClient() {
               Fasilitas Tersedia
             </p>
             <div className="flex flex-wrap gap-2">
-              {MOCK_FACILITIES.map((facility) => {
-                const active = selectedFacilities.includes(facility);
+              {(master?.facilities ?? []).map((facility) => {
+                const active = selectedFacilities.includes(facility.slug);
                 return (
                   <button
-                    key={facility}
+                    key={facility.slug}
                     type="button"
-                    onClick={() => toggleFacility(facility)}
+                    onClick={() => toggleFacility(facility.slug)}
                     aria-pressed={active}
                     className={cn(
                       'cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
@@ -342,7 +378,7 @@ export function ExploreClient() {
                         : 'border border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
                     )}
                   >
-                    {facility}
+                    {facility.name}
                   </button>
                 );
               })}
@@ -353,32 +389,56 @@ export function ExploreClient() {
         <section className="lg:col-span-9">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
-              Menampilkan <strong className="text-foreground">{filteredItems.length}</strong> hasil
-              terverifikasi
+              {loading ? (
+                'Memuat data dari PostgreSQL...'
+              ) : (
+                <>
+                  Menampilkan <strong className="text-foreground">{totalCount}</strong> hasil
+                  terverifikasi
+                </>
+              )}
             </p>
 
             {selectedFacilities.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                {selectedFacilities.map((facility) => (
-                  <Badge key={facility} variant="primary" className="gap-1">
-                    {facility}
-                    <button
-                      type="button"
-                      onClick={() => toggleFacility(facility)}
-                      aria-label={`Hapus filter ${facility}`}
-                      className="cursor-pointer hover:text-accent"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                ))}
+                {selectedFacilities.map((slug) => {
+                  const label = master?.facilities.find((f) => f.slug === slug)?.name ?? slug;
+                  return (
+                    <Badge key={slug} variant="primary" className="gap-1">
+                      {label}
+                      <button
+                        type="button"
+                        onClick={() => toggleFacility(slug)}
+                        aria-label={`Hapus filter ${label}`}
+                        className="cursor-pointer hover:text-accent"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  );
+                })}
               </div>
             )}
           </div>
 
-          {filteredItems.length > 0 ? (
+          {errorMsg && (
+            <div className="mb-6 rounded-2xl border border-accent/40 bg-surface-muted p-5 text-sm text-foreground">
+              {errorMsg}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-[360px] animate-pulse rounded-2xl border border-border bg-surface-muted/60"
+                />
+              ))}
+            </div>
+          ) : items.length > 0 ? (
             <div ref={gridRef} className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredItems.map((item) => (
+              {items.map((item) => (
                 <TourismCard key={item.id} item={item} />
               ))}
             </div>
