@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { LayoutGrid, Search } from 'lucide-react';
-import { TOURISM_DOMAINS } from '@/data/mock-tourism';
+import { TOURISM_DOMAINS } from '@/lib/tourism-api';
 
 export function HeroSearchBar() {
   const router = useRouter();

@@ -3,24 +3,23 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type TourismItemType } from '@eksplora/types';
+import type {
+  PublicDistrict,
+  PublicRecommendationEntry,
+  TourismItemType,
+} from '@eksplora/types';
 import gsap from 'gsap';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import {
-  DOMAIN_META_MAP,
-  MOCK_DISTRICTS,
-  runMockHybridRecommendation,
-  type MockRecommendationInput,
-} from '@/data/mock-tourism';
+import { DOMAIN_META_MAP, requestRecommendations } from '@/lib/tourism-api';
 import { siteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
 const INTEREST_CHIPS = [
   { id: 'alam', label: 'Ekowisata' },
+  { id: 'danau', label: 'Danau & Air' },
+  { id: 'pegunungan', label: 'Pegunungan' },
   { id: 'budaya', label: 'Warisan Budaya' },
-  { id: 'pantai', label: 'Pantai & Senja' },
   { id: 'kuliner', label: 'Kuliner Lokal' },
-  { id: 'kopi', label: 'Kopi & Santai' },
   { id: 'keluarga', label: 'Ramah Keluarga' },
 ];
 
@@ -37,33 +36,34 @@ const BUDGET_OPTIONS = [
   { value: 500000, label: 'Fleksibel (≤ Rp500 rb / aktivitas)' },
 ];
 
-const GROUP_OPTIONS: { value: MockRecommendationInput['travelGroup']; label: string }[] = [
+type TravelGroup = 'SOLO' | 'COUPLE' | 'FAMILY' | 'GROUP';
+
+const GROUP_OPTIONS: { value: TravelGroup; label: string }[] = [
   { value: 'SOLO', label: 'Solo Traveler' },
   { value: 'COUPLE', label: 'Pasangan (2 orang)' },
   { value: 'FAMILY', label: 'Keluarga' },
   { value: 'GROUP', label: 'Rombongan' },
 ];
 
-export function AiSpotlightSection() {
+interface AiSpotlightSectionProps {
+  districts: PublicDistrict[];
+  initialMatch: PublicRecommendationEntry | null;
+}
+
+export function AiSpotlightSection({
+  districts,
+  initialMatch,
+}: AiSpotlightSectionProps) {
   const router = useRouter();
   const [preferredType, setPreferredType] = React.useState<TourismItemType>('DESTINATION');
   const [budgetMax, setBudgetMax] = React.useState<number>(150000);
   const [districtSlug, setDistrictSlug] = React.useState<string>('all');
-  const [travelGroup, setTravelGroup] =
-    React.useState<MockRecommendationInput['travelGroup']>('COUPLE');
-  const [selectedInterests, setSelectedInterests] = React.useState<string[]>(['alam', 'budaya']);
+  const [travelGroup, setTravelGroup] = React.useState<TravelGroup>('FAMILY');
+  const [selectedInterests, setSelectedInterests] = React.useState<string[]>(['alam', 'danau']);
+  const [topMatch, setTopMatch] = React.useState<PublicRecommendationEntry | null>(initialMatch);
+  const [loading, setLoading] = React.useState(false);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
-  const [preview, setPreview] = React.useState(() =>
-    runMockHybridRecommendation({
-      interests: ['alam', 'budaya'],
-      preferredTypes: ['DESTINATION'],
-      districtSlug: 'all',
-      budgetMax: 150000,
-      requiredFacilities: [],
-      travelGroup: 'COUPLE',
-      notes: '',
-    }),
-  );
   const previewCardRef = React.useRef<HTMLDivElement | null>(null);
   const [generationCount, setGenerationCount] = React.useState(0);
 
@@ -84,21 +84,25 @@ export function AiSpotlightSection() {
     );
   };
 
-  const handleGenerate = () => {
-    const next = runMockHybridRecommendation({
-      interests: selectedInterests,
-      preferredTypes: [preferredType],
-      districtSlug,
-      budgetMax,
-      requiredFacilities: [],
-      travelGroup,
-      notes: '',
-    });
-    setPreview(next);
-    setGenerationCount((c) => c + 1);
+  const handleGenerate = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const result = await requestRecommendations({
+        interests: selectedInterests,
+        preferredTypes: [preferredType],
+        districtSlug,
+        budgetMax,
+        travelGroup,
+      });
+      setTopMatch(result.items[0] ?? null);
+      setGenerationCount((c) => c + 1);
+    } catch {
+      setErrorMsg('Gagal menghubungi API rekomendasi. Pastikan backend apps/api berjalan.');
+    } finally {
+      setLoading(false);
+    }
   };
-
-  const topMatch = preview.results[0];
 
   const handleOpenFull = () => {
     const params = new URLSearchParams();
@@ -116,7 +120,6 @@ export function AiSpotlightSection() {
         data-gsap="stagger-group"
         className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8"
       >
-        {/* Editorial Narrative + Live Suggested Pairing Card */}
         <div data-gsap="stagger-item" className="flex flex-col gap-6 lg:col-span-5">
           <div className="inline-flex items-center gap-1.5 self-start rounded-full border border-border bg-surface px-4 py-1.5">
             <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -131,8 +134,14 @@ export function AiSpotlightSection() {
 
           <p className="text-base leading-relaxed text-muted-foreground lg:text-lg">
             Ceritakan preferensi perjalanan Anda, lalu biarkan {siteConfig.appName} menyaring data
-            destinasi terverifikasi yang paling sesuai dengan gaya, minat, dan anggaran Anda.
+            destinasi terverifikasi langsung dari database PostgreSQL {siteConfig.regionName}.
           </p>
+
+          {errorMsg && (
+            <p className="rounded-lg border border-destructive/30 bg-surface px-4 py-3 text-xs font-medium text-destructive">
+              {errorMsg}
+            </p>
+          )}
 
           {topMatch && (
             <div
@@ -141,7 +150,7 @@ export function AiSpotlightSection() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold tracking-wider text-secondary uppercase">
-                  Rekomendasi Terpilih
+                  Rekomendasi Terpilih (Live DB)
                 </span>
                 <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                   {topMatch.matchScore}% Cocok
@@ -167,7 +176,6 @@ export function AiSpotlightSection() {
           )}
         </div>
 
-        {/* Integrated Preference Builder */}
         <div
           data-gsap="stagger-item"
           className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-6 sm:p-8 lg:col-span-7"
@@ -217,7 +225,7 @@ export function AiSpotlightSection() {
                 className="h-11 w-full cursor-pointer rounded-md border border-border bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="all">Semua Kecamatan</option>
-                {MOCK_DISTRICTS.map((d) => (
+                {districts.map((d) => (
                   <option key={d.slug} value={d.slug}>
                     {d.name}
                   </option>
@@ -231,9 +239,7 @@ export function AiSpotlightSection() {
               </span>
               <select
                 value={travelGroup}
-                onChange={(e) =>
-                  setTravelGroup(e.target.value as MockRecommendationInput['travelGroup'])
-                }
+                onChange={(e) => setTravelGroup(e.target.value as TravelGroup)}
                 className="h-11 w-full cursor-pointer rounded-md border border-border bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 {GROUP_OPTIONS.map((opt) => (
@@ -283,11 +289,14 @@ export function AiSpotlightSection() {
 
             <button
               type="button"
-              onClick={handleGenerate}
-              className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              disabled={loading}
+              onClick={() => void handleGenerate()}
+              className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span className="whitespace-nowrap">Buat Rekomendasi</span>
+              <span className="whitespace-nowrap">
+                {loading ? 'Menyaring Data...' : 'Buat Rekomendasi'}
+              </span>
             </button>
           </div>
         </div>

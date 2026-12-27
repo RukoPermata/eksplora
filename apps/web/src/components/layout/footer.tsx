@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { EksploraLogoMark } from '@/components/layout/logo-mark';
-import { TOURISM_DOMAINS } from '@/data/mock-tourism';
+import { TOURISM_DOMAINS } from '@/lib/tourism-api';
 import { siteConfig } from '@/lib/site-config';
 
 export function Footer() {
