@@ -8,7 +8,7 @@ export interface SiteIdentityConfig {
 export const DEFAULT_SITE_IDENTITY: SiteIdentityConfig = {
   appName: 'Eksplora',
   tagline: 'Explore More, Discover Better.',
-  regionName: 'Kabupaten XYZ',
+  regionName: 'Kabupaten Agam',
   apiBaseUrl: 'http://localhost:4000/api/v1',
 };
 

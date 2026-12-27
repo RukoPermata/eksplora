@@ -67,8 +67,98 @@ export interface HealthStatusData {
 }
 
 /**
- * Kontrak awal Pencarian & Penyaringan Multi-Filter (FR-02).
+ * Kontrak Publik Master Data & Direktori Pariwisata (FR-01, FR-02).
  */
+export interface PublicDistrict {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+}
+
+export interface PublicCategory {
+  id: string;
+  slug: string;
+  name: string;
+  itemType: TourismItemType;
+  icon: string | null;
+}
+
+export interface PublicFacility {
+  id: string;
+  slug: string;
+  name: string;
+  icon: string | null;
+  group: string | null;
+}
+
+export interface MasterDataPayload {
+  districts: PublicDistrict[];
+  categories: PublicCategory[];
+  facilities: PublicFacility[];
+  domainCounts: Record<TourismItemType, number>;
+}
+
+export interface PublicTourismItem {
+  id: string;
+  slug: string;
+  itemType: TourismItemType;
+  title: string;
+  categorySlug: string;
+  categoryName: string;
+  districtSlug: string;
+  districtName: string;
+  summary: string;
+  description: string;
+  address: string;
+  latitude: number | null;
+  longitude: number | null;
+  operatingHours: string | null;
+  contactPhone: string | null;
+  priceMin: number;
+  priceMax: number;
+  priceUnit: string;
+  rating: number;
+  viewCount: number;
+  facilities: string[];
+  facilitySlugs: string[];
+  tags: string[];
+  imageUrl: string | null;
+  gallery: string[];
+  isFeatured: boolean;
+  status: TourismItemStatus;
+  updatedAt: string;
+  eventDetail?: {
+    startDate: string;
+    endDate: string | null;
+    organizer: string | null;
+    ticketInfo: string | null;
+  } | null;
+  tourGuideDetail?: {
+    languages: string[];
+    certificationNo: string | null;
+    experienceYears: number;
+    serviceArea: string | null;
+  } | null;
+  transportationDetail?: {
+    vehicleType: string;
+    routeInfo: string | null;
+    capacity: string | null;
+    scheduleInfo: string | null;
+  } | null;
+  accommodationDetail?: {
+    starRating: number | null;
+    checkInTime: string | null;
+    checkOutTime: string | null;
+    roomTypes: Array<{ name: string; capacity: number; price: number }> | null;
+  } | null;
+}
+
+export interface PublicTourismDetailPayload {
+  item: PublicTourismItem;
+  related: PublicTourismItem[];
+}
+
 export interface TourismSearchQuery {
   q?: string;
   type?: TourismItemType;
@@ -82,7 +172,7 @@ export interface TourismSearchQuery {
 }
 
 /**
- * Kontrak awal Mesin Rekomendasi AI (FR-03).
+ * Kontrak Mesin Rekomendasi AI (FR-03).
  */
 export interface AiRecommendationRequest {
   interests: string[];
@@ -103,9 +193,16 @@ export interface AiRecommendedItem {
   reason: string;
 }
 
-export interface AiRecommendationResult {
+export interface PublicRecommendationEntry {
+  item: PublicTourismItem;
+  matchScore: number;
+  reason: string;
+  matchedCriteria: string[];
+}
+
+export interface PublicAiRecommendationResult {
   summary: string;
-  items: AiRecommendedItem[];
+  items: PublicRecommendationEntry[];
   providerUsed: AiProvider;
   fallbackUsed: boolean;
   latencyMs: number;

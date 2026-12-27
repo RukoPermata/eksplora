@@ -9,16 +9,19 @@ build/
 out/
 *.tsbuildinfo
 
-# Environment variables
+# Environment variables & local secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # Logs & diagnostics
 logs/
 *.log
 npm-debug.log*
 pnpm-debug.log*
+yarn-error.log*
 
 # Testing & coverage
 coverage/
