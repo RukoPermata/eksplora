@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { type TourismItemType } from '@eksplora/types';
+import gsap from 'gsap';
 import { Filter, RotateCcw, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { TourismCard } from '@/components/tourism/tourism-card';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +22,9 @@ import { cn } from '@/lib/utils';
 type SortOption = 'popular' | 'rating' | 'price_asc';
 
 export function ExploreClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const gridRef = React.useRef<HTMLDivElement | null>(null);
 
   const initialQuery = searchParams.get('q') ?? '';
   const initialType = (searchParams.get('type') as TourismItemType | null) ?? 'ALL';
@@ -51,6 +54,23 @@ export function ExploreClient() {
     setMaxPrice(paramPrice);
   }, [searchParams]);
 
+  const syncUrlParams = React.useCallback(
+    (nextType: TourismItemType | 'ALL', nextQuery: string, nextMaxPrice: string) => {
+      const params = new URLSearchParams();
+      if (nextType !== 'ALL') params.set('type', nextType);
+      if (nextQuery.trim()) params.set('q', nextQuery.trim());
+      if (nextMaxPrice !== 'ALL') params.set('maxPrice', nextMaxPrice);
+      const qs = params.toString();
+      router.replace(qs ? `/explore?${qs}` : '/explore', { scroll: false });
+    },
+    [router],
+  );
+
+  const handleSelectType = (type: TourismItemType | 'ALL') => {
+    setSelectedType(type);
+    syncUrlParams(type, query, maxPrice);
+  };
+
   const toggleFacility = (facility: string) => {
     setSelectedFacilities((prev) =>
       prev.includes(facility) ? prev.filter((item) => item !== facility) : [...prev, facility],
@@ -64,7 +84,21 @@ export function ExploreClient() {
     setMaxPrice('ALL');
     setSelectedFacilities([]);
     setSortBy('popular');
+    router.replace('/explore', { scroll: false });
   };
+
+  React.useEffect(() => {
+    if (!gridRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cards = gridRef.current.children;
+    if (cards.length === 0) return;
+
+    gsap.fromTo(
+      cards,
+      { opacity: 0.25, y: 16 },
+      { opacity: 1, y: 0, duration: 0.42, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' },
+    );
+  }, [selectedType, districtSlug, maxPrice, sortBy]);
 
   const filteredItems = React.useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -118,7 +152,10 @@ export function ExploreClient() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
       {/* Header Editorial */}
-      <div className="flex flex-col gap-5 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
+      <div
+        data-gsap="reveal"
+        className="flex flex-col gap-5 border-b border-border pb-8 md:flex-row md:items-end md:justify-between"
+      >
         <div className="max-w-2xl space-y-2">
           <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
             Direktori & Pencarian Multi-Filter • {siteConfig.regionName}
@@ -148,7 +185,7 @@ export function ExploreClient() {
       <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-2">
         <button
           type="button"
-          onClick={() => setSelectedType('ALL')}
+          onClick={() => handleSelectType('ALL')}
           className={cn(
             'shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors',
             selectedType === 'ALL'
@@ -165,7 +202,7 @@ export function ExploreClient() {
             <button
               key={domain.type}
               type="button"
-              onClick={() => setSelectedType(domain.type)}
+              onClick={() => handleSelectType(domain.type)}
               className={cn(
                 'shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors',
                 active
@@ -188,6 +225,7 @@ export function ExploreClient() {
             aria-hidden="true"
           />
           <input
+            id="explore-search-input"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -339,7 +377,7 @@ export function ExploreClient() {
           </div>
 
           {filteredItems.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div ref={gridRef} className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {filteredItems.map((item) => (
                 <TourismCard key={item.id} item={item} />
               ))}

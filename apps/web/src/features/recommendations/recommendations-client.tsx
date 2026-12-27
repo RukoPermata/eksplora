@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { type TourismItemType } from '@eksplora/types';
+import gsap from 'gsap';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -71,6 +72,8 @@ export function RecommendationsClient() {
     React.useState<MockRecommendationInput['travelGroup']>('FAMILY');
   const [notes, setNotes] = React.useState('');
   const [isGenerating, setIsGenerating] = React.useState(false);
+  const resultsRef = React.useRef<HTMLDivElement | null>(null);
+  const [generationCount, setGenerationCount] = React.useState(0);
 
   const [recommendation, setRecommendation] = React.useState(() =>
     runMockHybridRecommendation({
@@ -83,6 +86,55 @@ export function RecommendationsClient() {
       notes: '',
     }),
   );
+
+  // Sinkronkan preferensi ketika user bernavigasi ke URL query baru
+  React.useEffect(() => {
+    const rawInterests = searchParams.get('interests');
+    const rawBudget = searchParams.get('budget');
+    if (!rawInterests && !rawBudget) return;
+
+    const nextInterests = rawInterests
+      ? rawInterests.split(',').map((s) => s.trim()).filter(Boolean)
+      : interests;
+    const nextBudget = rawBudget ? Number(rawBudget) || budgetMax : budgetMax;
+
+    setInterests(nextInterests);
+    setBudgetMax(nextBudget);
+    setRecommendation(
+      runMockHybridRecommendation({
+        interests: nextInterests,
+        preferredTypes,
+        districtSlug,
+        budgetMax: nextBudget,
+        requiredFacilities,
+        travelGroup,
+        notes,
+      }),
+    );
+    setGenerationCount((c) => c + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  React.useEffect(() => {
+    if (generationCount === 0 || !resultsRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const cards = resultsRef.current.children;
+    if (cards.length === 0) return;
+
+    gsap.fromTo(
+      cards,
+      { opacity: 0.25, y: 18 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.48,
+        stagger: 0.06,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      },
+    );
+  }, [generationCount]);
 
   const toggleItem = <T extends string>(
     value: T,
@@ -109,13 +161,14 @@ export function RecommendationsClient() {
       });
       setRecommendation(next);
       setIsGenerating(false);
+      setGenerationCount((c) => c + 1);
     }, 320);
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
       {/* Header */}
-      <div className="max-w-3xl space-y-3 border-b border-border pb-8">
+      <div data-gsap="reveal" className="max-w-3xl space-y-3 border-b border-border pb-8">
         <Badge variant="accent" className="px-3.5 py-1.5">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           Database-First Hybrid Recommendation
@@ -130,10 +183,11 @@ export function RecommendationsClient() {
         </p>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-12">
+      <div data-gsap="stagger-group" className="mt-8 grid gap-8 lg:grid-cols-12">
         {/* Form Preferensi */}
         <form
           onSubmit={handleSubmit}
+          data-gsap="stagger-item"
           className="space-y-6 rounded-3xl border border-border bg-surface p-6 lg:col-span-5 lg:self-start"
         >
           <div className="space-y-3">
@@ -319,7 +373,7 @@ export function RecommendationsClient() {
         </form>
 
         {/* Hasil Rekomendasi */}
-        <section className="space-y-6 lg:col-span-7">
+        <section data-gsap="stagger-item" className="space-y-6 lg:col-span-7">
           <Card className="border-primary/20 bg-primary/[0.04]">
             <CardContent className="space-y-3 p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -336,7 +390,7 @@ export function RecommendationsClient() {
             </CardContent>
           </Card>
 
-          <div className="space-y-4">
+          <div ref={resultsRef} className="space-y-4">
             {recommendation.results.map((entry, idx) => {
               const domain = DOMAIN_META_MAP[entry.item.itemType];
               return (
