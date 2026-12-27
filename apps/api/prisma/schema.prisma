@@ -3,9 +3,379 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// Model entitas (users, roles, tourism_items, categories, districts, facilities,
-// ai_recommendation_logs, analytics, audit_logs) akan didefinisikan pada tahap skema database.
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+/// 6 Domain Informasi Pariwisata Terpadu (KAK hal. 2 & PMP FR-01 hal. 6)
+enum TourismItemType {
+  DESTINATION
+  CULINARY
+  ACCOMMODATION
+  TRANSPORTATION
+  TOUR_GUIDE
+  EVENT
+}
+
+enum TourismItemStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum UserRoleCode {
+  SUPER_ADMIN
+  CONTENT_EDITOR
+  VIEWER
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  PUBLISH
+  ARCHIVE
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+}
+
+// ============================================================================
+// 1. MANAJEMEN PENGGUNA, SESI & RBAC (FR-06, NFR-05, NFR-06)
+// ============================================================================
+
+model Role {
+  id              String           @id @default(cuid())
+  code            UserRoleCode     @unique
+  name            String
+  description     String?
+  users           User[]
+  rolePermissions RolePermission[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+model Permission {
+  id              String           @id @default(cuid())
+  code            String           @unique // contoh: tourism:create, tourism:publish, users:manage
+  description     String?
+  rolePermissions RolePermission[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id")
+  permissionId String     @map("permission_id")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id                 String              @id @default(cuid())
+  name               String
+  email              String              @unique
+  passwordHash       String              @map("password_hash")
+  roleId             String              @map("role_id")
+  role               Role                @relation(fields: [roleId], references: [id])
+  isActive           Boolean             @default(true) @map("is_active")
+  lastLoginAt        DateTime?           @map("last_login_at")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  deletedAt          DateTime?           @map("deleted_at")
+  sessions           UserSession[]
+  createdItems       TourismItem[]       @relation("ItemCreatedBy")
+  updatedItems       TourismItem[]       @relation("ItemUpdatedBy")
+  auditLogs          AuditLog[]
+  recommendationLogs AiRecommendationLog[]
+
+  @@index([roleId])
+  @@index([isActive])
+  @@map("users")
+}
+
+/// Menyimpan hash refresh token dan lastActivityAt untuk Inactivity Timeout 15 menit (NFR-06)
+model UserSession {
+  id               String    @id @default(cuid())
+  userId           String    @map("user_id")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  lastActivityAt   DateTime  @default(now()) @map("last_activity_at")
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  ipAddress        String?   @map("ip_address")
+  userAgent        String?   @map("user_agent")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+// ============================================================================
+// 2. MASTER DATA & DIREKTORI PARIWISATA TERPADU (FR-01, FR-02, FR-04)
+// ============================================================================
+
+/// Lokasi / Kecamatan (contoh: Matur, Tanjung Raya, IV Koto, Banuhampu, Kamang Magek, Malalak)
+model District {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  description String?
+  items       TourismItem[]
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@map("districts")
+}
+
+model Category {
+  id        String          @id @default(cuid())
+  itemType  TourismItemType @map("item_type")
+  name      String
+  slug      String          @unique
+  icon      String?
+  items     TourismItem[]
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@index([itemType])
+  @@map("categories")
+}
+
+model Facility {
+  id        String                @id @default(cuid())
+  name      String
+  slug      String                @unique
+  icon      String?
+  group     String?               // contoh: Aksesibilitas, Ibadah, Parkir, Konektivitas
+  items     TourismItemFacility[]
+  createdAt DateTime              @default(now()) @map("created_at")
+
+  @@map("facilities")
+}
+
+/// Tabel inti terpadu 6 domain agar search full-text (FR-02) & AI scoring (FR-03) efisien
+model TourismItem {
+  id             String            @id @default(cuid())
+  itemType       TourismItemType   @map("item_type")
+  title          String
+  slug           String            @unique
+  summary        String
+  description    String            @db.Text
+  categoryId     String            @map("category_id")
+  category       Category          @relation(fields: [categoryId], references: [id])
+  districtId     String            @map("district_id")
+  district       District          @relation(fields: [districtId], references: [id])
+  address        String
+  latitude       Decimal?          @db.Decimal(10, 7)
+  longitude      Decimal?          @db.Decimal(10, 7)
+  priceMin       Int               @default(0) @map("price_min")
+  priceMax       Int               @default(0) @map("price_max")
+  priceUnit      String            @default("orang") @map("price_unit")
+  operatingHours String?           @map("operating_hours")
+  contactPhone   String?           @map("contact_phone")
+  contactWebsite String?           @map("contact_website")
+  tags           String[]          @default([])
+  ratingAvg      Decimal           @default(0) @map("rating_avg") @db.Decimal(3, 2)
+  status         TourismItemStatus @default(DRAFT)
+  isFeatured     Boolean           @default(false) @map("is_featured")
+  viewCount      Int               @default(0) @map("view_count")
+  createdById    String?           @map("created_by")
+  createdBy      User?             @relation("ItemCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById    String?           @map("updated_by")
+  updatedBy      User?             @relation("ItemUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  publishedAt    DateTime?         @map("published_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  deletedAt      DateTime?         @map("deleted_at")
+
+  // Relasi
+  facilities           TourismItemFacility[]
+  media                TourismMedia[]
+  eventDetail          EventDetail?
+  tourGuideDetail      TourGuideDetail?
+  transportationDetail TransportationDetail?
+  accommodationDetail  AccommodationDetail?
+  pageViewEvents       PageViewEvent[]
+  dailySummaries       AnalyticsDailySummary[]
+
+  @@index([status, itemType, districtId])
+  @@index([priceMin, priceMax])
+  @@index([isFeatured, status])
+  @@index([categoryId])
+  @@index([deletedAt])
+  @@map("tourism_items")
+}
+
+model TourismItemFacility {
+  tourismItemId String      @map("tourism_item_id")
+  facilityId    String      @map("facility_id")
+  tourismItem   TourismItem @relation(fields: [tourismItemId], references: [id], onDelete: Cascade)
+  facility      Facility    @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@id([tourismItemId, facilityId])
+  @@index([facilityId])
+  @@map("tourism_item_facilities")
+}
+
+model TourismMedia {
+  id            String      @id @default(cuid())
+  tourismItemId String      @map("tourism_item_id")
+  tourismItem   TourismItem @relation(fields: [tourismItemId], references: [id], onDelete: Cascade)
+  url           String
+  altText       String?     @map("alt_text")
+  isCover       Boolean     @default(false) @map("is_cover")
+  sortOrder     Int         @default(0) @map("sort_order")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@index([tourismItemId, sortOrder])
+  @@map("tourism_media")
+}
+
+// Tabel detail spesifik 1:1 opsional per domain
+
+model EventDetail {
+  tourismItemId String      @id @map("tourism_item_id")
+  tourismItem   TourismItem @relation(fields: [tourismItemId], references: [id], onDelete: Cascade)
+  startDate     DateTime    @map("start_date")
+  endDate       DateTime?   @map("end_date")
+  organizer     String?
+  ticketInfo    String?     @map("ticket_info")
+
+  @@index([startDate])
+  @@map("event_details")
+}
+
+model TourGuideDetail {
+  tourismItemId   String      @id @map("tourism_item_id")
+  tourismItem     TourismItem @relation(fields: [tourismItemId], references: [id], onDelete: Cascade)
+  languages       String[]    @default([])
+  certificationNo String?     @map("certification_no")
+  experienceYears Int         @default(0) @map("experience_years")
+  serviceArea     String?     @map("service_area")
+
+  @@map("tour_guide_details")
+}
+
+model TransportationDetail {
+  tourismItemId String      @id @map("tourism_item_id")
+  tourismItem   TourismItem @relation(fields: [tourismItemId], references: [id], onDelete: Cascade)
+  vehicleType   String      @map("vehicle_type")
+  routeInfo     String?     @map("route_info")
+  capacity      String?
+  scheduleInfo  String?     @map("schedule_info")
+
+  @@map("transportation_details")
+}
+
+model AccommodationDetail {
+  tourismItemId String      @id @map("tourism_item_id")
+  tourismItem   TourismItem @relation(fields: [tourismItemId], references: [id], onDelete: Cascade)
+  starRating    Int?        @map("star_rating")
+  checkInTime   String?     @map("check_in_time")
+  checkOutTime  String?     @map("check_out_time")
+  roomTypes     Json?       @map("room_types")
+
+  @@map("accommodation_details")
+}
+
+// ============================================================================
+// 3. MESIN REKOMENDASI AI (FR-03)
+// ============================================================================
+
+model AiRecommendationLog {
+  id               String   @id @default(cuid())
+  sessionId        String?  @map("session_id")
+  userId           String?  @map("user_id")
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  inputPreferences Json     @map("input_preferences")
+  candidateItemIds Json     @map("candidate_item_ids")
+  recommendedItems Json     @map("recommended_items")
+  providerUsed     String   @map("provider_used") // gemini | groq | openai | mock
+  modelName        String?  @map("model_name")
+  promptTokens     Int?     @map("prompt_tokens")
+  completionTokens Int?     @map("completion_tokens")
+  latencyMs        Int      @map("latency_ms")
+  fallbackUsed     Boolean  @default(false) @map("fallback_used")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([providerUsed])
+  @@map("ai_recommendation_logs")
+}
+
+// ============================================================================
+// 4. ANALYTICS & AUDIT LOG CMS (FR-04, FR-05, NFR-05, UU PDP)
+// ============================================================================
+
+/// Mencatat kunjungan halaman secara anonim (visitorHash tanpa IP mentah — patuh UU PDP)
+model PageViewEvent {
+  id            String       @id @default(cuid())
+  tourismItemId String?      @map("tourism_item_id")
+  tourismItem   TourismItem? @relation(fields: [tourismItemId], references: [id], onDelete: SetNull)
+  path          String
+  visitorHash   String       @map("visitor_hash")
+  deviceType    String?      @map("device_type")
+  referrer      String?
+  viewedAt      DateTime     @default(now()) @map("viewed_at")
+
+  @@index([viewedAt])
+  @@index([tourismItemId, viewedAt])
+  @@map("page_view_events")
+}
+
+model SearchLog {
+  id          String   @id @default(cuid())
+  queryText   String?  @map("query_text")
+  filtersJson Json?    @map("filters_json")
+  resultCount Int      @default(0) @map("result_count")
+  searchedAt  DateTime @default(now()) @map("searched_at")
+
+  @@index([searchedAt])
+  @@map("search_logs")
+}
+
+/// Agregasi harian agar Dashboard Admin (FR-05) tetap cepat <= 2 detik (NFR-01)
+model AnalyticsDailySummary {
+  id                     String       @id @default(cuid())
+  date                   DateTime     @db.Date
+  tourismItemId          String?      @map("tourism_item_id")
+  tourismItem            TourismItem? @relation(fields: [tourismItemId], references: [id], onDelete: Cascade)
+  totalViews             Int          @default(0) @map("total_views")
+  uniqueVisitors         Int          @default(0) @map("unique_visitors")
+  totalSearches          Int          @default(0) @map("total_searches")
+  aiRecommendationsCount Int          @default(0) @map("ai_recommendations_count")
+
+  @@unique([date, tourismItemId])
+  @@index([date])
+  @@map("analytics_daily_summaries")
+}
+
+model AuditLog {
+  id          String      @id @default(cuid())
+  userId      String?     @map("user_id")
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      AuditAction
+  entityType  String      @map("entity_type")
+  entityId    String?     @map("entity_id")
+  changesJson Json?       @map("changes_json")
+  ipAddress   String?     @map("ip_address")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

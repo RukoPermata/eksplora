@@ -1,5 +1,6 @@
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
+import { PublicMotionShell } from '@/components/motion/public-motion-shell';
 
 export default function PublicLayout({
   children,
@@ -7,9 +8,11 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div id="top" className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex-1 pt-18">{children}</main>
+      <main className="flex-1 pt-[72px]">
+        <PublicMotionShell>{children}</PublicMotionShell>
+      </main>
       <Footer />
     </div>
   );

@@ -1,30 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf8f4;
-  --foreground: #141917;
+  /* Stitch Palette — Eksplora Tourism Platform */
+  --deep-forest-green: #123d32;
+  --tropical-green: #287a59;
+  --warm-sand: #f2e8d5;
+  --off-white: #faf9f5;
+  --terracotta: #c66b45;
+  --terracotta-accessible: #974724;
+  --dark-charcoal: #202824;
+
+  /* Semantic tokens (backward compatible across public & admin/CMS) */
+  --background: #faf9f5;
+  --foreground: #202824;
   --surface: #ffffff;
-  --surface-muted: #f2ede4;
-  --primary: #0f4c3a;
-  --primary-hover: #0b3a2c;
-  --primary-foreground: #faf8f4;
-  --secondary: #15616d;
-  --secondary-foreground: #faf8f4;
-  --accent: #c85a2b;
-  --accent-hover: #ad491e;
+  --surface-muted: #f2e8d5;
+  --surface-container: #ece2ce;
+  --surface-container-high: #e2d8c4;
+  --surface-dim: #e7e2d8;
+  --primary: #123d32;
+  --primary-hover: #254e42;
+  --primary-foreground: #ffffff;
+  --secondary: #287a59;
+  --secondary-foreground: #ffffff;
+  --accent: #974724;
+  --accent-hover: #7d3a1d;
   --accent-foreground: #ffffff;
-  --border: #e5dfd3;
-  --muted-foreground: #545e59;
-  --ring: #0f4c3a;
-  --destructive: #c0392b;
+  --border: #c0c8c4;
+  --muted-foreground: #414845;
+  --inverse-primary: #a4d0c0;
+  --ring: #123d32;
+  --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
 }
 
 @theme inline {
+  --color-deep-forest-green: var(--deep-forest-green);
+  --color-tropical-green: var(--tropical-green);
+  --color-warm-sand: var(--warm-sand);
+  --color-off-white: var(--off-white);
+  --color-terracotta: var(--terracotta);
+  --color-dark-charcoal: var(--dark-charcoal);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-dim: var(--surface-dim);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
@@ -35,9 +59,11 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-muted-foreground: var(--muted-foreground);
+  --color-inverse-primary: var(--inverse-primary);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
 }
