@@ -188,7 +188,7 @@ export const MOCK_TOURISM_ITEMS: TourismItem[] = [
       'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
-      'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1559628376-f3fe5f782a2e?auto=format&fit=crop&w=1200&q=80',
     ],
     fallbackGradient: 'from-cyan-950 via-teal-800 to-sky-700',
     isFeatured: true,
