@@ -320,7 +320,7 @@ model AiRecommendationLog {
 // 4. ANALYTICS & AUDIT LOG CMS (FR-04, FR-05, NFR-05, UU PDP)
 // ============================================================================
 
-/// Mencatat kunjungan halaman secara anonim (visitorHash tanpa IP mentah — patuh UU PDP)
+/// Mencatat kunjungan halaman secara anonim (visitorHash tanpa IP mentah - patuh UU PDP)
 model PageViewEvent {
   id            String       @id @default(cuid())
   tourismItemId String?      @map("tourism_item_id")

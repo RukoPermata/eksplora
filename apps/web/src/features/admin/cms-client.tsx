@@ -12,18 +12,26 @@ import type {
 import {
   ExternalLink,
   Eye,
+  Loader2,
   Pencil,
   Plus,
   Search,
+  Star,
   Trash2,
   X,
 } from 'lucide-react';
-import { AdminShell } from '@/components/layout/admin-shell';
+import { AdminShell, useAdminUser } from '@/components/layout/admin-shell';
+import {
+  createAdminTourism,
+  deleteAdminTourism,
+  fetchAdminTourismList,
+  updateAdminTourism,
+} from '@/lib/admin-api';
+import { ApiClientError } from '@/lib/api-client';
 import {
   DOMAIN_META_MAP,
   TOURISM_DOMAINS,
   fetchMasterData,
-  fetchTourismList,
   formatPriceRange,
 } from '@/lib/tourism-api';
 import { cn } from '@/lib/utils';
@@ -48,12 +56,17 @@ interface DrawerFormState {
   title: string;
   itemType: TourismItemType;
   districtSlug: string;
-  categoryName: string;
+  categorySlug: string;
   summary: string;
+  description: string;
+  address: string;
   priceMin: number;
   priceMax: number;
   priceUnit: string;
+  operatingHours: string;
+  contactPhone: string;
   status: TourismItemStatus;
+  isFeatured: boolean;
   imageUrl: string;
 }
 
@@ -62,16 +75,24 @@ const EMPTY_FORM: DrawerFormState = {
   title: '',
   itemType: 'DESTINATION',
   districtSlug: 'matur',
-  categoryName: 'Wisata Alam & Pegunungan',
+  categorySlug: 'wisata-alam-pegunungan',
   summary: '',
+  description: '',
+  address: '',
   priceMin: 0,
-  priceMax: 25000,
-  priceUnit: 'orang',
-  status: 'DRAFT',
+  priceMax: 0,
+  priceUnit: 'belum dikonfirmasi',
+  operatingHours: '',
+  contactPhone: '',
+  status: 'PUBLISHED',
+  isFeatured: false,
   imageUrl: '',
 };
 
-export function CmsClient() {
+function CmsContent({ onCountChange }: { onCountChange: (count: number) => void }) {
+  const user = useAdminUser();
+  const canEdit = user?.role === 'SUPER_ADMIN' || user?.role === 'CONTENT_EDITOR';
+
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') ?? '';
   const initialAction = searchParams.get('action');
@@ -83,29 +104,57 @@ export function CmsClient() {
   const [selectedType, setSelectedType] = React.useState<TourismItemType | 'ALL'>('ALL');
   const [statusFilter, setStatusFilter] = React.useState<TourismItemStatus | 'ALL'>('ALL');
 
-  const [drawerOpen, setDrawerOpen] = React.useState(initialAction === 'create');
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [form, setForm] = React.useState<DrawerFormState>(EMPTY_FORM);
-  const [notice, setNotice] = React.useState<string | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  const [deletingId, setDeletingId] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<{ type: 'success' | 'error'; text: string } | null>(
+    null,
+  );
 
   React.useEffect(() => {
     setQuery(searchParams.get('q') ?? '');
   }, [searchParams]);
 
-  React.useEffect(() => {
-    let active = true;
-    Promise.allSettled([fetchMasterData(), fetchTourismList({ limit: 100, sort: 'popular' })])
-      .then(([masterRes, listRes]) => {
-        if (!active) return;
-        if (masterRes.status === 'fulfilled') setMaster(masterRes.value);
-        if (listRes.status === 'fulfilled') setItems(listRes.value.items);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+  const showNotice = React.useCallback((type: 'success' | 'error', text: string) => {
+    setNotice({ type, text });
+    window.setTimeout(() => setNotice(null), 5000);
   }, []);
+
+  const loadData = React.useCallback(async () => {
+    try {
+      const [masterData, adminItems] = await Promise.all([
+        fetchMasterData(),
+        fetchAdminTourismList(),
+      ]);
+      setMaster(masterData);
+      setItems(adminItems);
+      onCountChange(adminItems.length);
+    } catch (err) {
+      const msg = err instanceof ApiClientError ? err.message : 'Gagal memuat data CMS.';
+      showNotice('error', msg);
+    } finally {
+      setLoading(false);
+    }
+  }, [onCountChange, showNotice]);
+
+  React.useEffect(() => {
+    if (!user) return;
+    void loadData();
+  }, [user, loadData]);
+
+  React.useEffect(() => {
+    if (initialAction === 'create' && canEdit) {
+      setForm(EMPTY_FORM);
+      setDrawerOpen(true);
+    }
+  }, [initialAction, canEdit]);
+
+  const availableCategories = React.useMemo(() => {
+    const cats = master?.categories ?? [];
+    const matching = cats.filter((c) => c.itemType === form.itemType);
+    return matching.length > 0 ? matching : cats;
+  }, [master, form.itemType]);
 
   const filteredItems = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -121,7 +170,9 @@ export function CmsClient() {
   }, [items, query, selectedType, statusFilter]);
 
   const openCreateDrawer = () => {
-    setForm(EMPTY_FORM);
+    const firstCat =
+      master?.categories.find((c) => c.itemType === 'DESTINATION')?.slug ?? 'wisata-alam-pegunungan';
+    setForm({ ...EMPTY_FORM, categorySlug: firstCat });
     setDrawerOpen(true);
   };
 
@@ -131,40 +182,113 @@ export function CmsClient() {
       title: item.title,
       itemType: item.itemType,
       districtSlug: item.districtSlug,
-      categoryName: item.categoryName,
+      categorySlug: item.categorySlug,
       summary: item.summary,
+      description: item.description,
+      address: item.address,
       priceMin: item.priceMin,
       priceMax: item.priceMax,
       priceUnit: item.priceUnit,
+      operatingHours: item.operatingHours ?? '',
+      contactPhone: item.contactPhone ?? '',
       status: item.status,
+      isFeatured: item.isFeatured,
       imageUrl: item.imageUrl ?? '',
     });
     setDrawerOpen(true);
   };
 
-  const handleSavePreview = (event: React.FormEvent) => {
+  const handleDomainChange = (nextType: TourismItemType) => {
+    const firstCat = master?.categories.find((c) => c.itemType === nextType)?.slug;
+    setForm((prev) => ({
+      ...prev,
+      itemType: nextType,
+      categorySlug: firstCat ?? prev.categorySlug,
+    }));
+  };
+
+  const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
-    setNotice(
-      `Perubahan "${form.title}" tersimpan secara preview UI. Endpoint mutasi Admin (POST/PATCH + Auth RBAC) akan disambungkan pada tahap berikutnya.`,
+    if (!canEdit) return;
+    setSaving(true);
+    try {
+      const payload = {
+        title: form.title,
+        itemType: form.itemType,
+        categorySlug: form.categorySlug,
+        districtSlug: form.districtSlug,
+        summary: form.summary,
+        description: form.description || form.summary,
+        address: form.address || undefined,
+        priceMin: Number(form.priceMin) || 0,
+        priceMax: Number(form.priceMax) || 0,
+        priceUnit: form.priceUnit || 'belum dikonfirmasi',
+        operatingHours: form.operatingHours || null,
+        contactPhone: form.contactPhone || null,
+        imageUrl: form.imageUrl.trim() || null,
+        isFeatured: form.isFeatured,
+        status: form.status,
+      };
+
+      if (form.id) {
+        await updateAdminTourism(form.id, payload);
+        showNotice('success', `Konten "${form.title}" berhasil diperbarui ke database.`);
+      } else {
+        await createAdminTourism(payload);
+        showNotice('success', `Konten "${form.title}" berhasil ditambahkan ke database.`);
+      }
+
+      setDrawerOpen(false);
+      await loadData();
+    } catch (err) {
+      const msg = err instanceof ApiClientError ? err.message : 'Gagal menyimpan perubahan.';
+      showNotice('error', msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (item: PublicTourismItem) => {
+    if (!canEdit) return;
+    const confirmed = window.confirm(
+      `Hapus konten "${item.title}" dari direktori pariwisata publik?`,
     );
-    setDrawerOpen(false);
-    window.setTimeout(() => setNotice(null), 5000);
+    if (!confirmed) return;
+
+    setDeletingId(item.id);
+    try {
+      await deleteAdminTourism(item.id);
+      showNotice('success', `Konten "${item.title}" berhasil dihapus.`);
+      await loadData();
+    } catch (err) {
+      const msg = err instanceof ApiClientError ? err.message : 'Gagal menghapus konten.';
+      showNotice('error', msg);
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const publishedCount = items.filter((i) => i.status === 'PUBLISHED').length;
   const draftCount = items.filter((i) => i.status === 'DRAFT').length;
 
   return (
-    <AdminShell title="Kelola Konten Pariwisata" showBack contentCount={items.length}>
+    <>
       <div className="space-y-5">
         {notice && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs font-medium text-[#1E40AF]">
-            <span>{notice}</span>
+          <div
+            className={cn(
+              'flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium',
+              notice.type === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-red-200 bg-red-50 text-red-700',
+            )}
+          >
+            <span>{notice.text}</span>
             <button
               type="button"
               onClick={() => setNotice(null)}
               aria-label="Tutup pemberitahuan"
-              className="cursor-pointer text-[#1D4ED8] hover:opacity-75"
+              className="cursor-pointer hover:opacity-75"
             >
               <X className="h-4 w-4" />
             </button>
@@ -220,14 +344,20 @@ export function CmsClient() {
               </select>
             </div>
 
-            <button
-              type="button"
-              onClick={openCreateDrawer}
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-[0_6px_14px_rgba(37,99,235,0.22)] transition-colors hover:bg-[#1D4ED8]"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Tambah Konten Baru
-            </button>
+            {canEdit ? (
+              <button
+                type="button"
+                onClick={openCreateDrawer}
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-[0_6px_14px_rgba(37,99,235,0.22)] transition-colors hover:bg-[#1D4ED8]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Tambah Konten Baru
+              </button>
+            ) : (
+              <span className="rounded-xl bg-[#F3F4F6] px-3 py-2 text-xs font-medium text-[#6B7280]">
+                Mode Read-Only ({user?.role})
+              </span>
+            )}
           </div>
 
           <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1">
@@ -244,9 +374,7 @@ export function CmsClient() {
               Semua ({items.length})
             </button>
             {TOURISM_DOMAINS.map((domain) => {
-              const count =
-                master?.domainCounts[domain.type] ??
-                items.filter((i) => i.itemType === domain.type).length;
+              const count = items.filter((i) => i.itemType === domain.type).length;
               const active = selectedType === domain.type;
               return (
                 <button
@@ -268,7 +396,7 @@ export function CmsClient() {
 
           {/* Data Table */}
           <div className="mt-5 overflow-x-auto rounded-xl border border-[#EEF2F6]">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[780px] text-left text-sm">
               <thead className="border-b border-[#EEF2F6] bg-[#F8FAFC] text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
                 <tr>
                   <th className="px-4 py-3">Konten</th>
@@ -307,7 +435,15 @@ export function CmsClient() {
                               className="h-11 w-14 shrink-0 rounded-lg object-cover"
                             />
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-[#111827]">{item.title}</p>
+                              <p className="flex items-center gap-1.5 truncate font-semibold text-[#111827]">
+                                <span className="truncate">{item.title}</span>
+                                {item.isFeatured && (
+                                  <Star
+                                    className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
+                                    aria-label="Destinasi unggulan"
+                                  />
+                                )}
+                              </p>
                               <p className="truncate text-xs text-[#6B7280]">{item.categoryName}</p>
                             </div>
                           </div>
@@ -340,14 +476,16 @@ export function CmsClient() {
                         </td>
                         <td className="px-4 py-3.5 text-right">
                           <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => openEditDrawer(item)}
-                              aria-label={`Edit ${item.title}`}
-                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5563] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </button>
+                            {canEdit && (
+                              <button
+                                type="button"
+                                onClick={() => openEditDrawer(item)}
+                                aria-label={`Edit ${item.title}`}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5563] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                            )}
                             <Link
                               href={`/destinations/${item.slug}`}
                               target="_blank"
@@ -356,18 +494,21 @@ export function CmsClient() {
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Link>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setNotice(
-                                  `Konfirmasi hapus "${item.title}" akan aktif setelah endpoint DELETE /api/v1/admin/tourism terhubung.`,
-                                )
-                              }
-                              aria-label={`Hapus ${item.title}`}
-                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5563] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
+                            {canEdit && (
+                              <button
+                                type="button"
+                                disabled={deletingId === item.id}
+                                onClick={() => void handleDelete(item)}
+                                aria-label={`Hapus ${item.title}`}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5563] hover:bg-[#FEF2F2] hover:text-[#DC2626] disabled:opacity-50"
+                              >
+                                {deletingId === item.id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <Trash2 className="h-4 w-4" />
+                                )}
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -383,20 +524,20 @@ export function CmsClient() {
               Menampilkan <strong className="text-[#111827]">{filteredItems.length}</strong> dari{' '}
               <strong className="text-[#111827]">{items.length}</strong> konten
             </span>
-            <span>Sumber: Live PostgreSQL (read-only preview)</span>
+            <span>Terhubung ke PostgreSQL via REST API (FR-04)</span>
           </div>
         </div>
       </div>
 
       {/* Slide-Over Drawer Form */}
-      {drawerOpen && (
+      {drawerOpen && canEdit && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
             aria-hidden="true"
             onClick={() => setDrawerOpen(false)}
             className="fixed inset-0 bg-[#0F172A]/35 backdrop-blur-[2px]"
           />
-          <aside className="relative z-10 flex h-full w-full max-w-[460px] flex-col bg-white shadow-2xl">
+          <aside className="relative z-10 flex h-full w-full max-w-[480px] flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#E6EAF2] px-6 py-4">
               <div>
                 <h2 className="text-base font-bold text-[#111827]">
@@ -416,7 +557,7 @@ export function CmsClient() {
               </button>
             </div>
 
-            <form onSubmit={handleSavePreview} className="flex flex-1 flex-col overflow-hidden">
+            <form onSubmit={handleSave} className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
                 <label className="block space-y-1.5">
                   <span className="text-xs font-semibold text-[#374151]">Judul Konten</span>
@@ -434,9 +575,7 @@ export function CmsClient() {
                     <span className="text-xs font-semibold text-[#374151]">Domain</span>
                     <select
                       value={form.itemType}
-                      onChange={(e) =>
-                        setForm({ ...form, itemType: e.target.value as TourismItemType })
-                      }
+                      onChange={(e) => handleDomainChange(e.target.value as TourismItemType)}
                       className="h-10 w-full cursor-pointer rounded-xl border border-[#D1D5DB] bg-white px-3 text-xs font-medium focus:border-[#2563EB] focus:outline-none"
                     >
                       {TOURISM_DOMAINS.map((d) => (
@@ -463,20 +602,37 @@ export function CmsClient() {
                   </label>
                 </div>
 
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-[#374151]">Kecamatan</span>
-                  <select
-                    value={form.districtSlug}
-                    onChange={(e) => setForm({ ...form, districtSlug: e.target.value })}
-                    className="h-10 w-full cursor-pointer rounded-xl border border-[#D1D5DB] bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none"
-                  >
-                    {(master?.districts ?? []).map((d) => (
-                      <option key={d.slug} value={d.slug}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-semibold text-[#374151]">Kategori</span>
+                    <select
+                      value={form.categorySlug}
+                      onChange={(e) => setForm({ ...form, categorySlug: e.target.value })}
+                      className="h-10 w-full cursor-pointer rounded-xl border border-[#D1D5DB] bg-white px-3 text-xs font-medium focus:border-[#2563EB] focus:outline-none"
+                    >
+                      {availableCategories.map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-semibold text-[#374151]">Kecamatan</span>
+                    <select
+                      value={form.districtSlug}
+                      onChange={(e) => setForm({ ...form, districtSlug: e.target.value })}
+                      className="h-10 w-full cursor-pointer rounded-xl border border-[#D1D5DB] bg-white px-3 text-xs font-medium focus:border-[#2563EB] focus:outline-none"
+                    >
+                      {(master?.districts ?? []).map((d) => (
+                        <option key={d.slug} value={d.slug}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
 
                 <div className="grid grid-cols-3 gap-3">
                   <label className="block space-y-1.5">
@@ -511,11 +667,53 @@ export function CmsClient() {
                 </div>
 
                 <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-[#374151]">Alamat Lengkap</span>
+                  <input
+                    value={form.address}
+                    onChange={(e) => setForm({ ...form, address: e.target.value })}
+                    placeholder="Nagari ..., Kecamatan ..., Kabupaten Agam"
+                    className="h-10 w-full rounded-xl border border-[#D1D5DB] px-3 text-xs focus:border-[#2563EB] focus:outline-none"
+                  />
+                </label>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-semibold text-[#374151]">Jam Operasional</span>
+                    <input
+                      value={form.operatingHours}
+                      onChange={(e) => setForm({ ...form, operatingHours: e.target.value })}
+                      placeholder="Opsional"
+                      className="h-10 w-full rounded-xl border border-[#D1D5DB] px-3 text-xs focus:border-[#2563EB] focus:outline-none"
+                    />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-semibold text-[#374151]">Telepon</span>
+                    <input
+                      value={form.contactPhone}
+                      onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
+                      placeholder="Opsional"
+                      className="h-10 w-full rounded-xl border border-[#D1D5DB] px-3 text-xs focus:border-[#2563EB] focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <label className="block space-y-1.5">
                   <span className="text-xs font-semibold text-[#374151]">Ringkasan</span>
                   <textarea
+                    required
                     rows={3}
                     value={form.summary}
                     onChange={(e) => setForm({ ...form, summary: e.target.value })}
+                    className="w-full rounded-xl border border-[#D1D5DB] p-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                  />
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-[#374151]">Deskripsi Lengkap</span>
+                  <textarea
+                    rows={3}
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
                     className="w-full rounded-xl border border-[#D1D5DB] p-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
                   />
                 </label>
@@ -525,7 +723,7 @@ export function CmsClient() {
                   <input
                     value={form.imageUrl}
                     onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                    placeholder="https://images.unsplash.com/..."
+                    placeholder="https://..."
                     className="h-10 w-full rounded-xl border border-[#D1D5DB] px-3 text-xs focus:border-[#2563EB] focus:outline-none"
                   />
                 </label>
@@ -539,6 +737,16 @@ export function CmsClient() {
                     />
                   </div>
                 )}
+
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-xs font-semibold text-[#374151]">
+                  <input
+                    type="checkbox"
+                    checked={form.isFeatured}
+                    onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
+                    className="h-4 w-4 accent-[#2563EB]"
+                  />
+                  <span>Tampilkan sebagai Unggulan (Hero & Sorotan)</span>
+                </label>
               </div>
 
               <div className="flex items-center justify-end gap-2.5 border-t border-[#E6EAF2] bg-[#F9FAFB] px-6 py-4">
@@ -551,15 +759,26 @@ export function CmsClient() {
                 </button>
                 <button
                   type="submit"
-                  className="h-10 cursor-pointer rounded-xl bg-[#2563EB] px-5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                  disabled={saving}
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#2563EB] px-5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                 >
-                  Simpan Perubahan
+                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </button>
               </div>
             </form>
           </aside>
         </div>
       )}
+    </>
+  );
+}
+
+export function CmsClient() {
+  const [contentCount, setContentCount] = React.useState<number | undefined>(undefined);
+  return (
+    <AdminShell title="Kelola Konten Pariwisata" showBack contentCount={contentCount}>
+      <CmsContent onCountChange={setContentCount} />
     </AdminShell>
   );
 }

@@ -95,6 +95,7 @@ export function formatIdr(value: number): string {
 export function formatPriceRange(
   item: Pick<PublicTourismItem, 'priceMin' | 'priceMax' | 'priceUnit'>,
 ): string {
+  if (item.priceUnit === 'belum dikonfirmasi') return 'Belum dikonfirmasi';
   if (item.priceMin === 0 && item.priceMax === 0) return 'Gratis';
   if (item.priceMin === 0) return `Gratis – ${formatIdr(item.priceMax)} / ${item.priceUnit}`;
   if (item.priceMin === item.priceMax) return `${formatIdr(item.priceMin)} / ${item.priceUnit}`;

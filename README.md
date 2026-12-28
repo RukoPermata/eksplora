@@ -4,7 +4,7 @@
 
 Platform informasi dan eksplorasi pariwisata berbasis web dan rekomendasi AI (*Database-First Hybrid Recommendation*) untuk **Kabupaten Agam, Sumatera Barat**.
 
-Proyek ini dikembangkan sebagai tugas besar mata kuliah **Manajemen Proyek (Manpro)** S1 Rekayasa Perangkat Lunak, Telkom University (Kelompok A — SE-48-03).
+Proyek ini dikembangkan sebagai tugas besar mata kuliah **Manajemen Proyek (Manpro)** S1 Rekayasa Perangkat Lunak, Telkom University (Kelompok A - SE-48-03).
 
 ---
 
@@ -13,8 +13,8 @@ Proyek ini dikembangkan sebagai tugas besar mata kuliah **Manajemen Proyek (Manp
 ```text
 eksplora/
 ├── apps/
-│   ├── web/            # Frontend — Next.js 16, React 19, TypeScript, Tailwind CSS v4, GSAP
-│   └── api/            # Backend — NestJS 11, TypeScript, REST API, Prisma ORM, PostgreSQL 16, Swagger
+│   ├── web/            # Frontend: Next.js 16, React 19, TypeScript, Tailwind CSS v4, GSAP
+│   └── api/            # Backend: NestJS 11, TypeScript, REST API, Prisma ORM, PostgreSQL 16, Swagger
 ├── packages/
 │   ├── types/          # Shared TypeScript API contracts & domain enums (FR-01 – FR-06)
 │   └── config/         # Shared tsconfig & konfigurasi identitas situs/wilayah dinamis
@@ -27,12 +27,12 @@ eksplora/
 
 ## Fitur Utama (Cakupan FR-01 s.d. FR-06)
 
-- **FR-01 — Direktori Pariwisata Terpadu (6 Domain)**: Objek Wisata, Kuliner Khas, Akomodasi, Transportasi, Pemandu Wisata, dan Event & Festival.
-- **FR-02 — Pencarian & Multi-Filter**: Pencarian *full-text* serta penyaringan berdasarkan domain, kecamatan, kisaran anggaran, fasilitas, dan urutan (*popular/rating/price*).
-- **FR-03 — Rekomendasi Wisata AI**: Pendekatan *Database-First Hybrid* (filtering PostgreSQL → *deterministic scoring* → ringkasan penjelasan + logging `ai_recommendation_logs`). Wisatawan **tidak wajib login**.
-- **FR-04 — CMS Pengelola** *(UI preview, integrasi CRUD menyusul)*.
-- **FR-05 — Dashboard Analytics** *(UI preview + tabel `page_view_events`, `search_logs`, dan `analytics_daily_summaries` sudah siap)*.
-- **FR-06 — Manajemen Akses & RBAC** *(skema `roles`, `permissions`, `users`, `user_sessions` dengan auto-timeout 15 menit sudah siap)*.
+- **FR-01: Direktori Pariwisata Terpadu (6 Domain)**: Objek Wisata, Kuliner Khas, Akomodasi, Transportasi, Pemandu Wisata, dan Event & Festival.
+- **FR-02: Pencarian & Multi-Filter**: Pencarian *full-text* serta penyaringan berdasarkan domain, kecamatan, kisaran anggaran, fasilitas, dan urutan (*popular/rating/price*).
+- **FR-03: Rekomendasi Wisata AI**: Pendekatan *Database-First Hybrid* (filtering PostgreSQL → *deterministic scoring* → ringkasan penjelasan + logging `ai_recommendation_logs`). Wisatawan **tidak wajib login**.
+- **FR-04: CMS Pengelola**: CRUD penuh (`POST/PATCH/DELETE /api/v1/admin/tourism`) dengan ganti URL foto sampul, status `DRAFT`/`PUBLISHED`/`ARCHIVED`, toggle unggulan, dan *audit log*.
+- **FR-05: Dashboard Analytics**: KPI live, grafik Recharts, dan log aktivitas tim dari PostgreSQL (`GET /api/v1/admin/analytics/summary`).
+- **FR-06: Manajemen Akses & RBAC**: Login/logout JWT HS256 via cookie `HttpOnly`, 3 peran (`SUPER_ADMIN`, `CONTENT_EDITOR`, `VIEWER`), kelola akun pengelola, dan auto-logout **15 menit** saat tidak aktif (NFR-06).
 
 ---
 
@@ -63,7 +63,7 @@ eksplora/
    - **PostgreSQL lokal**: jalankan `pnpm db:up`, lalu pakai `DATABASE_URL` dan `DIRECT_URL` default dari `.env.example`.
    - **Supabase (jaringan IPv4)**:
      - `DATABASE_URL`: **Transaction Pooler** (port `6543`) dengan query `?pgbouncer=true`.
-     - `DIRECT_URL`: **Session Pooler** (port `5432`, host `*.pooler.supabase.com` — hindari `db.<ref>.supabase.co` jika jaringan hanya IPv4).
+     - `DIRECT_URL`: **Session Pooler** (port `5432`, host `*.pooler.supabase.com` - hindari `db.<ref>.supabase.co` jika jaringan hanya IPv4).
 
 2. **Install dependencies & build shared packages**:
    ```bash

@@ -4,7 +4,7 @@ import { siteConfig } from '@/lib/site-config';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: `${siteConfig.appName} — Jelajahi Pesona ${siteConfig.regionName}`,
+  title: `${siteConfig.appName} - Jelajahi Pesona ${siteConfig.regionName}`,
   description: `${siteConfig.tagline} Portal informasi pariwisata terpadu dan rekomendasi perjalanan berbasis AI untuk ${siteConfig.regionName}.`,
 };
 

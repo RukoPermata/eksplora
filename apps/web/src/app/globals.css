@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 :root {
-  /* Stitch Palette — Eksplora Tourism Platform */
+  /* Stitch Palette: Eksplora Tourism Platform */
   --deep-forest-green: #123d32;
   --tropical-green: #287a59;
   --warm-sand: #f2e8d5;
@@ -11,7 +11,7 @@
   --terracotta-accessible: #974724;
   --dark-charcoal: #202824;
 
-  /* Shared semantic tokens — aligned with the redesigned home page */
+  /* Shared semantic tokens: aligned with the redesigned home page */
   --background: #ffffff;
   --foreground: #152321;
   --surface: #ffffff;
@@ -153,6 +153,13 @@ body {
 .public-theme :focus-visible {
   outline: 3px solid #16708a;
   outline-offset: 3px;
+}
+
+/* Hilangkan border fokus ganda di dalam pill search bar Hero (fokus pindah ke wrapper pill) */
+.public-theme .hero-search-pill input:focus-visible,
+.public-theme .hero-search-pill [data-slot='select-trigger']:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .public-theme [id] {
