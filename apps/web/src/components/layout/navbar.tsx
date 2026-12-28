@@ -2,8 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Menu, Search, Sparkles, X } from 'lucide-react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Menu, Sparkles, X } from 'lucide-react';
 import { EksploraLogoMark } from '@/components/layout/logo-mark';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,9 +14,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { siteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
+
+interface NavbarProps {
+  transparentOnTop?: boolean;
+}
 
 interface NavItem {
   href: string;
@@ -56,45 +59,45 @@ const NAV_LINKS: NavItem[] = [
   },
 ];
 
-function NavbarInner() {
+function NavbarInner({ transparentOnTop = false }: NavbarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const currentType = searchParams.get('type');
 
+  const [scrolled, setScrolled] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   React.useEffect(() => {
     setMobileOpen(false);
   }, [pathname, currentType]);
 
-  const handleSearchClick = () => {
-    if (pathname === '/') {
-      const form = document.getElementById('hero-search');
-      if (form) {
-        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const input = form.querySelector<HTMLInputElement>('input[type="search"]');
-        window.setTimeout(() => input?.focus({ preventScroll: true }), 420);
-        return;
-      }
-    }
-    if (pathname === '/explore') {
-      const input = document.getElementById('explore-search-input') as HTMLInputElement | null;
-      if (input) {
-        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        input.focus({ preventScroll: true });
-        return;
-      }
-    }
-    router.push('/explore');
-  };
+  const isTransparent = transparentOnTop && !scrolled && !mobileOpen;
 
   return (
-    <header className="fixed inset-x-4 top-3 z-50 mx-auto max-w-7xl rounded-[32px] bg-[#f3f5f4] text-foreground shadow-sm sm:inset-x-6 lg:inset-x-8">
+    <header
+      className={cn(
+        'fixed inset-x-4 top-3 z-50 mx-auto max-w-7xl rounded-[32px] transition-all duration-300 ease-out sm:inset-x-6 lg:inset-x-8',
+        isTransparent
+          ? 'border border-transparent bg-transparent text-white shadow-none'
+          : 'border border-border/80 bg-[#f3f5f4]/95 text-foreground shadow-sm backdrop-blur-md',
+      )}
+    >
       <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-sm text-foreground"
+          className={cn(
+            'flex items-center gap-2 rounded-sm transition-colors duration-300',
+            isTransparent
+              ? 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
+              : 'text-foreground',
+          )}
         >
           <EksploraLogoMark />
           <span className="text-xl font-bold leading-none tracking-tight">
@@ -111,8 +114,14 @@ function NavbarInner() {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'inline-flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] transition-colors duration-150',
-                  isActive ? 'text-primary underline underline-offset-8' : 'text-muted-foreground hover:text-foreground',
+                  'inline-flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] transition-colors duration-200',
+                  isTransparent
+                    ? isActive
+                      ? 'text-white underline underline-offset-8 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
+                      : 'text-white/90 hover:text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
+                    : isActive
+                      ? 'text-primary underline underline-offset-8'
+                      : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.hasSparkle && <Sparkles className="h-4 w-4" aria-hidden="true" />}
@@ -123,29 +132,22 @@ function NavbarInner() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleSearchClick}
-                aria-label="Cari destinasi"
-                className="h-11 w-11 rounded-full bg-white text-foreground hover:bg-surface-muted"
-              >
-                <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Cari destinasi</TooltipContent>
-          </Tooltip>
-
-          <Button
-            asChild
-            variant="highlight"
-            className="hidden h-10 shrink-0 px-5 text-sm font-bold sm:inline-flex"
-          >
-            <Link href="/explore">Jelajahi Destinasi</Link>
-          </Button>
+          {isTransparent ? (
+            <Link
+              href="/explore"
+              className="hidden h-10 shrink-0 items-center justify-center rounded-full px-5 text-sm font-bold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] transition-colors duration-300 hover:bg-white/15 sm:inline-flex"
+            >
+              Jelajahi Destinasi
+            </Link>
+          ) : (
+            <Button
+              asChild
+              variant="highlight"
+              className="hidden h-10 shrink-0 px-5 text-sm font-bold sm:inline-flex"
+            >
+              <Link href="/explore">Jelajahi Destinasi</Link>
+            </Button>
+          )}
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -154,7 +156,12 @@ function NavbarInner() {
                 variant="ghost"
                 size="icon"
                 aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-                className="h-11 w-11 rounded-full bg-white text-foreground hover:bg-surface-muted lg:hidden"
+                className={cn(
+                  'h-11 w-11 rounded-full transition-colors lg:hidden',
+                  isTransparent
+                    ? 'bg-transparent text-white hover:bg-white/15 hover:text-white'
+                    : 'bg-white text-foreground hover:bg-surface-muted',
+                )}
               >
                 {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </Button>
@@ -215,10 +222,10 @@ function NavbarInner() {
   );
 }
 
-export function Navbar() {
+export function Navbar({ transparentOnTop = false }: NavbarProps) {
   return (
     <React.Suspense fallback={null}>
-      <NavbarInner />
+      <NavbarInner transparentOnTop={transparentOnTop} />
     </React.Suspense>
   );
 }
