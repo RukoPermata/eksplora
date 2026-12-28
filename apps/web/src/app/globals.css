@@ -155,6 +155,13 @@ body {
   outline-offset: 3px;
 }
 
+/* Hilangkan border fokus ganda di dalam pill search bar Hero (fokus pindah ke wrapper pill) */
+.public-theme .hero-search-pill input:focus-visible,
+.public-theme .hero-search-pill [data-slot='select-trigger']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .public-theme [id] {
   scroll-margin-top: 88px;
 }
