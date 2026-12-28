@@ -136,7 +136,7 @@ export default async function HomePage() {
             </div>
           )}
 
-          {/* C. Explore by Category (6 Domain Wajib FR-01 — Live DB Counts) */}
+          {/* C. Explore by Category (6 Domain Wajib FR-01: Live DB Counts) */}
           <section id="categories" className="scroll-mt-18 bg-background py-16 lg:py-20">
             <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
               <div
@@ -194,7 +194,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {/* D. Featured Destinations (Asymmetric Editorial Showcase — Live DB) */}
+          {/* D. Featured Destinations (Asymmetric Editorial Showcase: Live DB) */}
           <section
             id="destinations"
             className="scroll-mt-18 border-t border-border bg-background py-16 lg:py-20"
@@ -362,7 +362,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {/* E. AI Travel Recommendation (Warm Sand Editorial Section — Live API) */}
+          {/* E. AI Travel Recommendation (Warm Sand Editorial Section: Live API) */}
           <AiSpotlightSection districts={districts} initialMatch={initialMatch} />
 
           {/* F. More to Explore */}

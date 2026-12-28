@@ -211,7 +211,7 @@ export default async function DestinationDetailPage({ params }: DestinationDetai
                               key={room.name}
                               className="rounded-lg bg-surface-muted px-3 py-1 text-xs font-medium text-foreground"
                             >
-                              {room.name} ({room.capacity} org) — {formatIdr(room.price)}
+                              {room.name} ({room.capacity} org): {formatIdr(room.price)}
                             </span>
                           ))}
                         </div>

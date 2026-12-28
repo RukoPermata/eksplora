@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 :root {
-  /* Stitch Palette — Eksplora Tourism Platform */
+  /* Stitch Palette: Eksplora Tourism Platform */
   --deep-forest-green: #123d32;
   --tropical-green: #287a59;
   --warm-sand: #f2e8d5;
@@ -11,7 +11,7 @@
   --terracotta-accessible: #974724;
   --dark-charcoal: #202824;
 
-  /* Shared semantic tokens — aligned with the redesigned home page */
+  /* Shared semantic tokens: aligned with the redesigned home page */
   --background: #ffffff;
   --foreground: #152321;
   --surface: #ffffff;

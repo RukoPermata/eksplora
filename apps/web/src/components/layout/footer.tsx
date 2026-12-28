@@ -91,7 +91,7 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-3 text-sm text-white/70 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {siteConfig.appName} — {siteConfig.regionName}. Hak cipta
+            © {new Date().getFullYear()} {siteConfig.appName} - {siteConfig.regionName}. Hak cipta
             dilindungi.
           </p>
           <p>Dirancang untuk eksplorasi pariwisata daerah Indonesia.</p>

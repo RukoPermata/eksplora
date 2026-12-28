@@ -63,7 +63,7 @@ interface SeedItem {
   };
 }
 
-// Placeholder foto bertema terverifikasi (HTTP 200) — gambar spesifik destinasi akan diganti melalui CMS
+// Placeholder foto bertema terverifikasi (HTTP 200) - gambar spesifik destinasi akan diganti melalui CMS
 const PLACEHOLDER_IMAGES = {
   highland:
     'https://images.unsplash.com/photo-1602154663343-89fe0bf541ab?auto=format&fit=crop&w=1400&q=80',
@@ -977,7 +977,7 @@ const SEED_ITEMS: SeedItem[] = [
 ];
 
 async function main() {
-  console.log('Memulai seeding ulang database Eksplora (Kabupaten Agam — dataset terverifikasi)...');
+  console.log('Memulai seeding ulang database Eksplora (Kabupaten Agam - dataset terverifikasi)...');
 
   // 1. Roles & Permissions (FR-06)
   const rolesData = [
