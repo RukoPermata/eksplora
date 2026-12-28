@@ -1,237 +1,338 @@
 'use client';
 
 import * as React from 'react';
-import type { UserRole } from '@eksplora/types';
-import { ShieldCheck, UserPlus } from 'lucide-react';
-import { AdminShell } from '@/components/layout/admin-shell';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import type { AdminUserSummary, UserRole } from '@eksplora/types';
+import { Loader2, ShieldCheck, UserCheck, UserPlus, Users, X } from 'lucide-react';
+import { AdminShell, useAdminUser } from '@/components/layout/admin-shell';
+import { createAdminUser, fetchAdminUsers, updateAdminUser } from '@/lib/admin-api';
+import { ApiClientError } from '@/lib/api-client';
 
-interface AdminUser {
-  name: string;
-  email: string;
-  role: UserRole;
-  scope: string;
-  status: string;
+const ROLE_BADGE: Record<UserRole, string> = {
+  SUPER_ADMIN: 'bg-[#EFF6FF] text-[#1D4ED8]',
+  CONTENT_EDITOR: 'bg-[#ECFDF5] text-[#047857]',
+  VIEWER: 'bg-[#FFFBEB] text-[#B45309]',
+};
+
+const AVATAR_BG: Record<UserRole, string> = {
+  SUPER_ADMIN: 'bg-[#DBEAFE] text-[#1D4ED8]',
+  CONTENT_EDITOR: 'bg-[#DCFCE7] text-[#15803D]',
+  VIEWER: 'bg-[#FEF3C7] text-[#B45309]',
+};
+
+function initialsFrom(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
 }
 
-const MOCK_ADMIN_USERS: AdminUser[] = [
-  {
-    name: 'Admin Utama Diskominfo',
-    email: 'admin@eksplora.go.id',
-    role: 'SUPER_ADMIN',
-    scope: 'Akses penuh CMS, Master Data, Analytics, & Manajemen RBAC',
-    status: 'Aktif',
-  },
-  {
-    name: 'Operator Pariwisata & Budaya',
-    email: 'editor.wisata@eksplora.go.id',
-    role: 'CONTENT_EDITOR',
-    scope: 'CRUD konten 6 domain & pengajuan publikasi',
-    status: 'Aktif',
-  },
-  {
-    name: 'Kepala Bidang Promosi',
-    email: 'kabid.promosi@eksplora.go.id',
-    role: 'VIEWER',
-    scope: 'Akses read-only Dashboard Analytics & tren pencarian',
-    status: 'Aktif',
-  },
-];
+function UsersContent() {
+  const currentUser = useAdminUser();
+  const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
 
-const ROLE_OPTIONS: { value: UserRole; label: string; scope: string }[] = [
-  {
-    value: 'SUPER_ADMIN',
-    label: 'SUPER_ADMIN',
-    scope: 'Akses penuh CMS, Master Data, Analytics, & Manajemen RBAC',
-  },
-  {
-    value: 'CONTENT_EDITOR',
-    label: 'CONTENT_EDITOR',
-    scope: 'CRUD konten 6 domain & pengajuan publikasi',
-  },
-  {
-    value: 'VIEWER',
-    label: 'VIEWER',
-    scope: 'Akses read-only Dashboard Analytics & tren pencarian',
-  },
-];
+  const [users, setUsers] = React.useState<AdminUserSummary[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [modalOpen, setModalOpen] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  const [notice, setNotice] = React.useState<{ type: 'success' | 'error'; text: string } | null>(
+    null,
+  );
+  const [form, setForm] = React.useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'CONTENT_EDITOR' as UserRole,
+  });
 
-export default function AdminUsersPage() {
-  const [users, setUsers] = React.useState<AdminUser[]>(MOCK_ADMIN_USERS);
-  const [dialogOpen, setDialogOpen] = React.useState(false);
-  const [name, setName] = React.useState('');
-  const [email, setEmail] = React.useState('');
-  const [role, setRole] = React.useState<UserRole>('CONTENT_EDITOR');
+  const loadUsers = React.useCallback(async () => {
+    try {
+      const data = await fetchAdminUsers();
+      setUsers(data);
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err instanceof ApiClientError ? err.message : 'Gagal memuat daftar pengguna.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const handleAddUser = (event: React.FormEvent) => {
+  React.useEffect(() => {
+    if (!currentUser) return;
+    void loadUsers();
+  }, [currentUser, loadUsers]);
+
+  const handleCreate = async (event: React.FormEvent) => {
     event.preventDefault();
-    const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
-    if (!trimmedName || !trimmedEmail) return;
+    setSaving(true);
+    setNotice(null);
+    try {
+      await createAdminUser(form);
+      setModalOpen(false);
+      setForm({ name: '', email: '', password: '', role: 'CONTENT_EDITOR' });
+      setNotice({ type: 'success', text: 'Akun pengelola baru berhasil ditambahkan.' });
+      await loadUsers();
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err instanceof ApiClientError ? err.message : 'Gagal menambahkan pengguna.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
 
-    const roleMeta = ROLE_OPTIONS.find((option) => option.value === role) ?? ROLE_OPTIONS[1];
-    setUsers((prev) => [
-      {
-        name: trimmedName,
-        email: trimmedEmail,
-        role,
-        scope: roleMeta.scope,
-        status: 'Aktif',
-      },
-      ...prev,
-    ]);
-    setName('');
-    setEmail('');
-    setRole('CONTENT_EDITOR');
-    setDialogOpen(false);
+  const handleToggleActive = async (target: AdminUserSummary) => {
+    if (!isSuperAdmin || target.id === currentUser?.id) return;
+    try {
+      await updateAdminUser(target.id, { isActive: !target.isActive });
+      setNotice({
+        type: 'success',
+        text: `Status akun "${target.email}" berhasil diperbarui.`,
+      });
+      await loadUsers();
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err instanceof ApiClientError ? err.message : 'Gagal memperbarui status.',
+      });
+    }
   };
 
   return (
-    <AdminShell
-      title="Manajemen Pengguna & RBAC"
-      subtitle="Pengelolaan akun pengelola dan hak akses berbasis peran (FR-06)"
-    >
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-2.5 text-xs text-muted-foreground">
-            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span>{users.length} akun pengelola • 3 Role aktif: SUPER_ADMIN, CONTENT_EDITOR, VIEWER</span>
-          </div>
-          <Button type="button" variant="primary" onClick={() => setDialogOpen(true)}>
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
-            Tambah Pengguna
-          </Button>
+    <div className="space-y-5">
+      {notice && (
+        <div
+          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
+            notice.type === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border-red-200 bg-red-50 text-red-700'
+          }`}
+        >
+          <span>{notice.text}</span>
+          <button type="button" onClick={() => setNotice(null)} className="cursor-pointer">
+            <X className="h-4 w-4" />
+          </button>
         </div>
+      )}
 
-        <Card className="overflow-hidden">
-          <Table>
-            <TableHeader className="bg-surface-muted/60 text-xs font-semibold text-muted-foreground uppercase">
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="px-5 py-3.5 text-muted-foreground">Pengguna</TableHead>
-                <TableHead className="px-5 py-3.5 text-muted-foreground">Peran (Role)</TableHead>
-                <TableHead className="px-5 py-3.5 text-muted-foreground">Cakupan Hak Akses</TableHead>
-                <TableHead className="px-5 py-3.5 text-muted-foreground">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((user) => (
-                <TableRow key={user.email}>
-                  <TableCell className="px-5 py-4 whitespace-normal">
-                    <p className="font-semibold text-foreground">{user.name}</p>
-                    <p className="text-xs text-muted-foreground">{user.email}</p>
-                  </TableCell>
-                  <TableCell className="px-5 py-4">
-                    <Badge variant="primary">{user.role}</Badge>
-                  </TableCell>
-                  <TableCell className="px-5 py-4 whitespace-normal text-muted-foreground">
-                    {user.scope}
-                  </TableCell>
-                  <TableCell className="px-5 py-4">
-                    <Badge variant="success">{user.status}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[
+          { label: 'Total Pengguna', value: String(users.length), icon: Users, wrap: 'bg-[#EFF6FF] text-[#2563EB]' },
+          { label: 'Peran Aktif', value: '3 Role', icon: ShieldCheck, wrap: 'bg-[#ECFDF5] text-[#059669]' },
+          { label: 'Hak Akses Granular', value: '9 Permissions', icon: UserCheck, wrap: 'bg-[#F5F3FF] text-[#7C3AED]' },
+        ].map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="flex items-center justify-between rounded-2xl border border-[#E6EAF2] bg-white p-5"
+            >
+              <div>
+                <p className="text-xs font-medium text-[#6B7280]">{stat.label}</p>
+                <p className="mt-1.5 text-2xl font-bold text-[#111827]">{stat.value}</p>
+              </div>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.wrap}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </div>
+          );
+        })}
       </div>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Tambah Pengguna Baru</DialogTitle>
-            <DialogDescription>
-              Akun baru hanya ditambahkan ke tampilan preview RBAC ini dan belum memengaruhi API.
-            </DialogDescription>
-          </DialogHeader>
+      <div className="rounded-2xl border border-[#E6EAF2] bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.03)]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-[#111827]">Daftar Akun Pengelola (FR-06)</h2>
+            <p className="text-xs text-[#6B7280]">
+              Setiap akun terlindungi Inactivity Session Timeout 15 menit (NFR-06).
+            </p>
+          </div>
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            >
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              Tambah Pengguna
+            </button>
+          )}
+        </div>
 
-          <form onSubmit={handleAddUser} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="user-name" className="text-xs font-semibold text-foreground">
-                Nama Lengkap
-              </Label>
-              <Input
-                id="user-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Contoh: Operator Wisata Alam"
-                required
-              />
+        <div className="overflow-x-auto rounded-xl border border-[#EEF2F6]">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <thead className="border-b border-[#EEF2F6] bg-[#F8FAFC] text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+              <tr>
+                <th className="px-4 py-3">Pengguna</th>
+                <th className="px-4 py-3">Role</th>
+                <th className="px-4 py-3">Login Terakhir</th>
+                <th className="px-4 py-3">Status</th>
+                {isSuperAdmin && <th className="px-4 py-3 text-right">Aksi</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F1F5F9]">
+              {loading ? (
+                <tr>
+                  <td colSpan={isSuperAdmin ? 5 : 4} className="px-4 py-10 text-center text-xs text-[#64748B]">
+                    Memuat pengguna dari database...
+                  </td>
+                </tr>
+              ) : (
+                users.map((user) => (
+                  <tr key={user.id} className="hover:bg-[#F8FAFF]">
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${AVATAR_BG[user.role]}`}
+                        >
+                          {initialsFrom(user.name)}
+                        </span>
+                        <div>
+                          <p className="font-semibold text-[#111827]">{user.name}</p>
+                          <p className="text-xs text-[#6B7280]">{user.email}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${ROLE_BADGE[user.role]}`}
+                      >
+                        {user.role}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-[#4B5563]">
+                      {user.lastLoginAt
+                        ? new Intl.DateTimeFormat('id-ID', {
+                            dateStyle: 'medium',
+                            timeStyle: 'short',
+                          }).format(new Date(user.lastLoginAt))
+                        : 'Belum pernah'}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          user.isActive
+                            ? 'bg-[#DCFCE7] text-[#15803D]'
+                            : 'bg-[#F3F4F6] text-[#6B7280]'
+                        }`}
+                      >
+                        {user.isActive ? 'Aktif' : 'Nonaktif'}
+                      </span>
+                    </td>
+                    {isSuperAdmin && (
+                      <td className="px-4 py-3.5 text-right">
+                        {user.id !== currentUser?.id ? (
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleActive(user)}
+                            className="cursor-pointer rounded-lg border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-semibold text-[#374151] hover:bg-[#F3F4F6]"
+                          >
+                            {user.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-[#9CA3AF]">Anda</span>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {modalOpen && isSuperAdmin && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            aria-hidden="true"
+            onClick={() => setModalOpen(false)}
+            className="fixed inset-0 bg-[#0F172A]/40 backdrop-blur-[2px]"
+          />
+          <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#E6EAF2] bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#111827]">Tambah Akun Pengelola</h3>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="cursor-pointer rounded-lg p-1 text-[#6B7280] hover:bg-[#F3F4F6]"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="user-email" className="text-xs font-semibold text-foreground">
-                Email Pengelola
-              </Label>
-              <Input
-                id="user-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="operator@eksplora.go.id"
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="user-role" className="text-xs font-semibold text-foreground">
-                Peran (Role)
-              </Label>
-              <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
-                <SelectTrigger id="user-role">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ROLE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <DialogFooter className="pt-2">
-              <DialogClose asChild>
-                <Button type="button" variant="outline">
+            <form onSubmit={handleCreate} className="space-y-3.5">
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-[#374151]">Nama Lengkap</span>
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-[#D1D5DB] px-3 text-sm focus:border-[#2563EB] focus:outline-none"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-[#374151]">Email</span>
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-[#D1D5DB] px-3 text-sm focus:border-[#2563EB] focus:outline-none"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-[#374151]">Kata Sandi Awal</span>
+                <input
+                  required
+                  minLength={6}
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-[#D1D5DB] px-3 text-sm focus:border-[#2563EB] focus:outline-none"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-[#374151]">Peran (Role)</span>
+                <select
+                  value={form.role}
+                  onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}
+                  className="h-10 w-full cursor-pointer rounded-xl border border-[#D1D5DB] bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none"
+                >
+                  <option value="CONTENT_EDITOR">CONTENT_EDITOR</option>
+                  <option value="VIEWER">VIEWER</option>
+                  <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                </select>
+              </label>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="h-10 cursor-pointer rounded-xl border border-[#D1D5DB] bg-white px-4 text-xs font-semibold text-[#374151]"
+                >
                   Batal
-                </Button>
-              </DialogClose>
-              <Button type="submit" variant="primary">
-                Simpan Pengguna
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+                >
+                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  Simpan Akun
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function AdminUsersPage() {
+  return (
+    <AdminShell title="Pengguna & RBAC" showBack>
+      <UsersContent />
     </AdminShell>
   );
 }

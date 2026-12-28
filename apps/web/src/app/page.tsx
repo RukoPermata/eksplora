@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   MapPin,
@@ -10,7 +9,7 @@ import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { HomeMotionOrchestrator } from '@/components/motion/home-motion-orchestrator';
 import { AiSpotlightSection } from '@/features/home/ai-spotlight';
-import { HeroSearchBar } from '@/features/home/hero-search-bar';
+import { HeroShowcase, type HeroSlideItem } from '@/features/home/hero-showcase';
 import { siteConfig } from '@/lib/site-config';
 import {
   DOMAIN_META_MAP,
@@ -33,7 +32,7 @@ const MORE_TO_EXPLORE_CARDS = [
     eyebrow: 'Kuliner Khas',
     title: 'Pengalaman Kuliner Lokal',
     description:
-      'Cicipi Itiak Lado Mudo Koto Gadang, palai rinuak Maninjau, kopi lereng Matur, dan katupek gulai paku.',
+      'Cicipi Palai Rinuak Uni Nel, RM Batu Lambuik, dan randang paku jo pensi khas kawasan Danau Maninjau.',
     cta: 'Jelajahi cita rasa',
     href: '/explore?type=CULINARY',
     imageUrl:
@@ -55,7 +54,7 @@ const MORE_TO_EXPLORE_CARDS = [
     eyebrow: 'Event & Aktivitas',
     title: 'Kalender Budaya Musiman',
     description:
-      'Ikuti Festival Pesona Danau Maninjau, kejuaraan paralayang Puncak Lawang, dan agenda seni nagari.',
+      'Ikuti Festival Rakik Hias Sungai Tampang, Baralek Gadang, dan arsip festival budaya kawasan Danau Maninjau.',
     cta: 'Lihat agenda',
     href: '/explore?type=EVENT',
     imageUrl:
@@ -94,77 +93,40 @@ export default async function HomePage() {
   const stackedDestinations = destinations.slice(1, 3);
   const wideDestination = destinations[3];
 
+  const featuredSlides: HeroSlideItem[] = destinations
+    .filter((item) => item.isFeatured)
+    .slice(0, 5)
+    .map((item) => ({
+      slug: item.slug,
+      title: item.title,
+      districtName: item.districtName,
+      imageUrl: item.imageUrl ?? HERO_IMAGE,
+    }));
+
+  const heroSlides =
+    featuredSlides.length > 0
+      ? featuredSlides
+      : destinations.slice(0, 5).map((item) => ({
+          slug: item.slug,
+          title: item.title,
+          districtName: item.districtName,
+          imageUrl: item.imageUrl ?? HERO_IMAGE,
+        }));
+
   return (
     <HomeMotionOrchestrator>
       <div id="top" className="public-theme flex min-h-screen flex-col bg-background text-foreground">
         {/* A. Navigation Bar */}
-        <Navbar />
+        <Navbar transparentOnTop />
 
-        <main className="flex-1 pt-20">
-          {/* B. Hero Section */}
-          <section className="relative mx-4 flex min-h-[min(72svh,760px)] items-center overflow-hidden rounded-[28px] bg-dark-charcoal py-14 sm:mx-6 lg:mx-8">
-            <div
-              data-gsap="parallax-bg"
-              data-parallax-speed="10"
-              className="pointer-events-none absolute -top-[8%] left-0 h-[116%] w-full will-change-transform"
-            >
-              <img
-                src={HERO_IMAGE}
-                alt={`Panorama pegunungan dan lembah berkabut di ${siteConfig.regionName}`}
-                data-gsap="hero-bg"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div
-              className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/60 to-slate-950/55"
-              aria-hidden="true"
-            />
-
-            <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-7 px-4 text-center sm:px-6 lg:px-8">
-              <div className="flex flex-col items-center gap-5">
-                <h1
-                  data-gsap="hero-item"
-                  className="text-[clamp(2rem,5.5vw,5.25rem)] font-normal leading-[1.12] tracking-[-0.04em] text-white text-balance"
-                >
-                  Temukan pesona<br />
-                  <strong className="font-bold">{siteConfig.regionName}</strong>
-                </h1>
-
-                <p
-                  data-gsap="hero-item"
-                  className="max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg"
-                >
-                  Jelajahi Puncak Lawang, Danau Maninjau, Ngarai Sianok, kuliner khas Minang, dan
-                  susun perjalanan terbaik bersama {siteConfig.appName}.
-                </p>
-              </div>
-
-              <div data-gsap="hero-item" className="w-full max-w-4xl">
-                <HeroSearchBar />
-              </div>
-
-              <div data-gsap="hero-item" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-white">
-                <Link href="#destinations" className="inline-flex min-h-11 items-center gap-2 hover:underline">
-                  Jelajahi Sekarang <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <Link href="#ai-recommendation" className="inline-flex min-h-11 items-center gap-2 hover:underline">
-                  <Sparkles size={16} aria-hidden="true" /> Temukan dengan AI
-                </Link>
-              </div>
-              <a
-                href="#categories"
-                data-gsap="hero-item"
-                className="inline-flex items-center gap-2 text-white transition-colors duration-150 hover:text-white"
-              >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/40">
-                  <ArrowDown data-gsap="scroll-float" className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                <span className="text-xs font-semibold tracking-wide">
-                  Gulir untuk menjelajahi kategori
-                </span>
-              </a>
-            </div>
-          </section>
+        <main className="flex-1">
+          {/* B. Hero Section (Fullscreen + Rail ala Wonderful Indonesia) */}
+          <HeroShowcase
+            regionName={siteConfig.regionName}
+            appName={siteConfig.appName}
+            slides={heroSlides}
+            fallbackImageUrl={HERO_IMAGE}
+          />
 
           {(master.status === 'rejected' || listing.status === 'rejected') && (
             <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -174,7 +136,7 @@ export default async function HomePage() {
             </div>
           )}
 
-          {/* C. Explore by Category (6 Domain Wajib FR-01 — Live DB Counts) */}
+          {/* C. Explore by Category (6 Domain Wajib FR-01: Live DB Counts) */}
           <section id="categories" className="scroll-mt-18 bg-background py-16 lg:py-20">
             <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
               <div
@@ -232,7 +194,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {/* D. Featured Destinations (Asymmetric Editorial Showcase — Live DB) */}
+          {/* D. Featured Destinations (Asymmetric Editorial Showcase: Live DB) */}
           <section
             id="destinations"
             className="scroll-mt-18 border-t border-border bg-background py-16 lg:py-20"
@@ -400,7 +362,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {/* E. AI Travel Recommendation (Warm Sand Editorial Section — Live API) */}
+          {/* E. AI Travel Recommendation (Warm Sand Editorial Section: Live API) */}
           <AiSpotlightSection districts={districts} initialMatch={initialMatch} />
 
           {/* F. More to Explore */}

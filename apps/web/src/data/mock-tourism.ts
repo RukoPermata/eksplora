@@ -491,7 +491,7 @@ export const MOCK_TOURISM_ITEMS: TourismItem[] = [
     id: 'itm-012',
     slug: 'himpunan-pemandu-wisata-lokal',
     itemType: 'TOUR_GUIDE',
-    title: 'Pemandu Wisata Tersertifikasi — Raka Pratama & Tim',
+    title: 'Pemandu Wisata Tersertifikasi - Raka Pratama & Tim',
     categoryName: 'Pemandu Alam & Budaya',
     districtSlug: 'kota-lama',
     districtName: 'Kec. Kota Lama',

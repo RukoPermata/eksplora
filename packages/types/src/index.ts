@@ -207,3 +207,85 @@ export interface PublicAiRecommendationResult {
   fallbackUsed: boolean;
   latencyMs: number;
 }
+
+/**
+ * Kontrak Auth, RBAC, Admin CMS & Analytics (FR-04, FR-05, FR-06, NFR-06).
+ */
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  roleName: string;
+  permissions: string[];
+  lastLoginAt: string | null;
+}
+
+export interface AuthLoginPayload {
+  accessToken: string;
+  user: AuthUser;
+  inactivityTimeoutMinutes: number;
+}
+
+export interface AdminTourismUpsertInput {
+  title: string;
+  itemType: TourismItemType;
+  categorySlug: string;
+  districtSlug: string;
+  summary: string;
+  description?: string;
+  address?: string;
+  priceMin: number;
+  priceMax: number;
+  priceUnit: string;
+  operatingHours?: string | null;
+  contactPhone?: string | null;
+  contactWebsite?: string | null;
+  imageUrl?: string | null;
+  isFeatured?: boolean;
+  status: TourismItemStatus;
+  tags?: string[];
+  facilitySlugs?: string[];
+}
+
+export interface AdminUserSummary {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  roleName: string;
+  isActive: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminCreateUserInput {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
+export interface AdminAuditLogEntry {
+  id: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  userName: string;
+  userEmail: string | null;
+  changesSummary: string;
+  createdAt: string;
+}
+
+export interface AdminAnalyticsSummary {
+  totalContent: number;
+  publishedCount: number;
+  draftCount: number;
+  archivedCount: number;
+  totalViews: number;
+  activeDistricts: number;
+  activeDomains: number;
+  totalSearches: number;
+  totalAiSessions: number;
+  recentActivities: AdminAuditLogEntry[];
+}

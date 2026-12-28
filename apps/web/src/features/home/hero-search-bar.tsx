@@ -32,7 +32,7 @@ export function HeroSearchBar() {
     <form
       id="hero-search"
       onSubmit={handleSubmit}
-      className="grid w-full max-w-4xl scroll-mt-24 grid-cols-1 items-center gap-2 rounded-[28px] border border-border bg-surface p-2 text-foreground shadow-lg md:grid-cols-12 md:rounded-full"
+      className="hero-search-pill grid w-full max-w-4xl scroll-mt-24 grid-cols-1 items-center gap-2 rounded-[28px] border border-white/60 bg-surface p-2 text-foreground shadow-lg transition-shadow focus-within:ring-2 focus-within:ring-white/75 md:grid-cols-12 md:rounded-full"
     >
       <label className="flex items-center gap-2.5 px-4 py-2 md:col-span-6">
         <Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -42,7 +42,7 @@ export function HeroSearchBar() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari destinasi, kuliner, atau penginapan…"
           aria-label="Cari destinasi wisata"
-          className="h-auto w-full border-0 bg-transparent p-0 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-primary"
+          className="h-auto w-full rounded-none border-0 bg-transparent p-0 text-base text-foreground shadow-none outline-none placeholder:text-muted-foreground focus:outline-none focus-visible:border-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
         />
       </label>
 
@@ -51,7 +51,7 @@ export function HeroSearchBar() {
         <Select value={selectedType} onValueChange={setSelectedType}>
           <SelectTrigger
             aria-label="Filter kategori"
-            className="h-auto w-full border-0 bg-transparent px-0 py-0 text-base text-foreground shadow-none focus-visible:border-transparent focus-visible:ring-primary [&_svg]:text-foreground"
+            className="h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 text-base text-foreground shadow-none outline-none focus:outline-none focus-visible:border-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 [&_svg]:text-foreground"
           >
             <SelectValue placeholder="Semua Kategori" />
           </SelectTrigger>

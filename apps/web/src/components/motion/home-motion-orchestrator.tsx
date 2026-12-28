@@ -3,6 +3,7 @@
 import * as React from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BackToTopButton } from '@/components/layout/back-to-top-button';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -160,9 +161,10 @@ export function HomeMotionOrchestrator({ children }: HomeMotionOrchestratorProps
       <div
         ref={progressRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-inverse-primary via-terracotta to-accent"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left scale-x-0 bg-gradient-to-r from-[#173b36] to-[#2e7c6a]"
       />
       {children}
+      <BackToTopButton />
     </div>
   );
 }

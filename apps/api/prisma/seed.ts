@@ -23,13 +23,14 @@ interface SeedItem {
   summary: string;
   description: string;
   address: string;
-  latitude: number;
-  longitude: number;
+  latitude?: number | null;
+  longitude?: number | null;
   priceMin: number;
   priceMax: number;
   priceUnit: string;
-  operatingHours: string;
-  contactPhone: string;
+  operatingHours?: string | null;
+  contactPhone?: string | null;
+  contactWebsite?: string | null;
   tags: string[];
   ratingAvg: number;
   isFeatured: boolean;
@@ -38,31 +39,32 @@ interface SeedItem {
   facilitySlugs: string[];
   eventDetail?: {
     startDate: Date;
-    endDate: Date;
-    organizer: string;
-    ticketInfo: string;
+    endDate?: Date | null;
+    organizer?: string | null;
+    ticketInfo?: string | null;
   };
   tourGuideDetail?: {
     languages: string[];
-    certificationNo: string;
+    certificationNo?: string | null;
     experienceYears: number;
-    serviceArea: string;
+    serviceArea?: string | null;
   };
   transportationDetail?: {
     vehicleType: string;
-    routeInfo: string;
-    capacity: string;
-    scheduleInfo: string;
+    routeInfo?: string | null;
+    capacity?: string | null;
+    scheduleInfo?: string | null;
   };
   accommodationDetail?: {
-    starRating: number;
-    checkInTime: string;
-    checkOutTime: string;
-    roomTypes: Array<{ name: string; capacity: number; price: number }>;
+    starRating?: number | null;
+    checkInTime?: string | null;
+    checkOutTime?: string | null;
+    roomTypes?: Array<{ name: string; capacity: number; price: number }>;
   };
 }
 
-const VERIFIED_IMAGES = {
+// Placeholder foto bertema terverifikasi (HTTP 200) - gambar spesifik destinasi akan diganti melalui CMS
+const PLACEHOLDER_IMAGES = {
   highland:
     'https://images.unsplash.com/photo-1602154663343-89fe0bf541ab?auto=format&fit=crop&w=1400&q=80',
   terrace:
@@ -101,8 +103,13 @@ const VERIFIED_IMAGES = {
     'https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?auto=format&fit=crop&w=1400&q=80',
 };
 
+/**
+ * 36 entri terverifikasi dari dataset-pariwisata-kabupaten-agam.md (28 Des 2026).
+ * Puncak Kabun dikecualikan karena status administratifnya di Kabupaten Agam belum terverifikasi.
+ * Data yang tidak tercantum di sumber (harga, jam, telepon) tidak dikarang.
+ */
 const SEED_ITEMS: SeedItem[] = [
-  // ================= 10 OBJEK WISATA KABUPATEN AGAM =================
+  // ================= 10 OBJEK WISATA (DESTINATION) =================
   {
     slug: 'puncak-lawang',
     itemType: TourismItemType.DESTINATION,
@@ -110,23 +117,20 @@ const SEED_ITEMS: SeedItem[] = [
     categorySlug: 'wisata-alam-pegunungan',
     districtSlug: 'matur',
     summary:
-      'Gardu pandang tertinggi di kawasan Matur (±1.210 mdpl) dengan panorama langsung ke Danau Maninjau dan lokasi paralayang internasional.',
+      'Puncak dataran tinggi sekitar 1.210 mdpl di Nagari Lawang dengan panorama Danau Maninjau dan lokasi olahraga paralayang.',
     description:
-      'Puncak Lawang merupakan salah satu ikon wisata paling terkenal di Kabupaten Agam, terletak di Nagari Lawang, Kecamatan Matur. Dari ketinggian sekitar 1.210 meter di atas permukaan laut, pengunjung dapat menikmati bentangan biru Danau Maninjau yang dikelilingi perbukitan hijau Bukit Barisan. Kawasan ini juga menjadi titik lepas landas olahraga paralayang berstandar internasional, lengkap dengan gardu pandang, area santai keluarga, serta sajian kopi dan gula tebu tradisional Lawang.',
-    address: 'Nagari Lawang, Kec. Matur, Kabupaten Agam, Sumatera Barat',
-    latitude: -0.2649,
-    longitude: 100.2449,
-    priceMin: 20000,
-    priceMax: 35000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 07.00 – 18.00 WIB',
-    contactPhone: '+62 812-6700-1001',
-    tags: ['alam', 'pegunungan', 'paralayang', 'keluarga', 'sunrise', 'spot-foto'],
+      'Puncak dataran tinggi sekitar 1.210 mdpl dengan panorama langsung ke Danau Maninjau. Juga dikenal sebagai lokasi olahraga paralayang dan flying fox di Kabupaten Agam. Harga tiket dan jam operasional resmi perlu dikonfirmasi langsung di lokasi.',
+    address: 'Nagari Lawang, Kecamatan Matur, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/puncak-lawang1582102624.html',
+    tags: ['alam', 'pegunungan', 'paralayang', 'panorama', 'danau', 'spot-foto'],
     ratingAvg: 4.9,
     isFeatured: true,
     viewCount: 6420,
-    imageUrl: VERIFIED_IMAGES.highland,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'spot-foto', 'restoran-kafe'],
+    imageUrl: PLACEHOLDER_IMAGES.highland,
+    facilitySlugs: ['spot-foto'],
   },
   {
     slug: 'lawang-park',
@@ -135,23 +139,20 @@ const SEED_ITEMS: SeedItem[] = [
     categorySlug: 'wisata-alam-pegunungan',
     districtSlug: 'matur',
     summary:
-      'Taman rekreasi alam ramah keluarga di lereng Matur yang menyuguhkan hamparan hutan pinus, area camping, dan lanskap Danau Maninjau.',
+      'Taman wisata dataran tinggi di Nagari Lawang dengan panorama Danau Maninjau, area outbound, kebun stroberi, dan penginapan.',
     description:
-      'Berdekatan dengan Puncak Lawang, Lawang Park menghadirkan suasana wisata keluarga yang tertata rapi di tengah udara sejuk pegunungan. Tersedia jalur jalan santai, anjungan foto menghadap kaldera Maninjau, wahana luar ruang ringan, area berkemah, serta pilihan kedai kuliner lokal.',
-    address: 'Jorong Gajah Mati, Nagari Lawang, Kec. Matur, Kabupaten Agam',
-    latitude: -0.2611,
-    longitude: 100.2468,
-    priceMin: 20000,
-    priceMax: 50000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 07.30 – 18.00 WIB',
-    contactPhone: '+62 812-6700-1002',
-    tags: ['alam', 'keluarga', 'camping', 'sejuk', 'spot-foto'],
+      'Taman wisata dataran tinggi dengan pemandangan Danau Maninjau yang memiliki berbagai aktivitas rekreasi seperti kebun stroberi, perahu kayu, outbound, dan fasilitas penginapan. Tarif dan jam buka perlu dikonfirmasi langsung.',
+    address: 'Nagari Lawang, Kecamatan Matur, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/lawang-park1582536905.html',
+    tags: ['alam', 'pegunungan', 'keluarga', 'outbound', 'taman', 'spot-foto'],
     ratingAvg: 4.8,
     isFeatured: true,
     viewCount: 4890,
-    imageUrl: VERIFIED_IMAGES.terrace,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'spot-foto', 'restoran-kafe'],
+    imageUrl: PLACEHOLDER_IMAGES.terrace,
+    facilitySlugs: ['ramah-keluarga', 'spot-foto'],
   },
   {
     slug: 'danau-maninjau',
@@ -160,48 +161,43 @@ const SEED_ITEMS: SeedItem[] = [
     categorySlug: 'wisata-danau-air',
     districtSlug: 'tanjung-raya',
     summary:
-      'Danau kaldera vulkanik megah di Kecamatan Tanjung Raya dengan dermaga tenang, perahu wisata, dan desa nagari berbudaya.',
+      'Danau vulkanik ikon wisata Kabupaten Agam di Kecamatan Tanjung Raya dengan akses jalan lingkar dan kuliner ikan rinuak serta pensi.',
     description:
-      'Danau Maninjau adalah danau vulkanik terluas di Kabupaten Agam yang terbentuk dari letusan purba. Dikelilingi nagari-nagari asri di tepian air, kawasan ini menawarkan pengalaman wisata santai mulai dari menyusuri pinggiran danau, berwisata perahu, menikmati ikan air tawar khas seperti rinuak dan pensi, hingga melihat suasana senja di balik bukit kaldera.',
-    address: 'Kawasan Danau Maninjau, Kec. Tanjung Raya, Kabupaten Agam',
-    latitude: -0.3267,
-    longitude: 100.1842,
+      'Danau vulkanik yang menjadi salah satu ikon wisata utama Kabupaten Agam. Kawasan sekitarnya terkenal dengan panorama kaldera, akses jalan lingkar danau, serta kuliner khas ikan rinuak dan pensi. Kawasan danau gratis; fasilitas tertentu dapat berbayar.',
+    address: 'Nagari Maninjau dan nagari-nagari sekeliling danau, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
     priceMin: 0,
-    priceMax: 25000,
+    priceMax: 0,
     priceUnit: 'orang',
-    operatingHours: 'Terbuka 24 jam',
-    contactPhone: '+62 812-6700-1003',
-    tags: ['danau', 'alam', 'sunset', 'keluarga', 'pasangan', 'kuliner'],
+    contactWebsite: 'https://infopublik.id/kategori/nusantara/814304/index.html',
+    tags: ['danau', 'alam', 'kuliner', 'panorama', 'hemat', 'keluarga'],
     ratingAvg: 4.9,
     isFeatured: true,
     viewCount: 7210,
-    imageUrl: VERIFIED_IMAGES.lake,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'spot-foto', 'restoran-kafe'],
+    imageUrl: PLACEHOLDER_IMAGES.lake,
+    facilitySlugs: ['spot-foto', 'ramah-keluarga'],
   },
   {
     slug: 'kelok-44',
     itemType: TourismItemType.DESTINATION,
     title: 'Kelok 44',
     categorySlug: 'wisata-alam-pegunungan',
-    districtSlug: 'tanjung-raya',
+    districtSlug: 'matur',
     summary:
-      'Jalur ikonik berisi 44 tikungan berurutan yang menghubungkan perbukitan Matur menuju tepian Danau Maninjau dengan pemandangan spektakuler.',
+      'Jalur perbukitan dengan 44 tikungan penghubung dataran tinggi dan Danau Maninjau, ikon wisata serta rute bersepeda Agam.',
     description:
-      'Kelok 44 merupakan daya tarik perjalanan darat legendaris di Sumatera Barat sekaligus rute penting yang menghubungkan Bukittinggi–Matur dengan Danau Maninjau. Setiap tikungan memiliki penomoran resmi dan beberapa titik perhentian aman menawarkan lanskap sawah terasering serta birunya danau dari sudut berbeda.',
-    address: 'Ruas Jalan Matur – Maninjau, Kec. Tanjung Raya, Kabupaten Agam',
-    latitude: -0.2896,
-    longitude: 100.2321,
+      'Jalur perbukitan dengan 44 tikungan yang menghubungkan kawasan dataran tinggi Bukittinggi–Matur dengan Danau Maninjau. Menjadi salah satu ikon wisata dan jalur bersepeda di Kabupaten Agam. Dapat dilalui sepanjang hari; kondisi jalan perlu diperhatikan.',
+    address: 'Jalan Bukittinggi–Maninjau, kawasan Kecamatan Matur, Kabupaten Agam, Sumatera Barat',
     priceMin: 0,
     priceMax: 0,
     priceUnit: 'orang',
-    operatingHours: 'Terbuka 24 jam',
-    contactPhone: '+62 812-6700-1004',
-    tags: ['alam', 'road-trip', 'hemat', 'spot-foto', 'pegunungan'],
+    operatingHours: 'Dapat dilalui sepanjang hari',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/objek-wisata-kelok-441601607545.html',
+    tags: ['alam', 'panorama', 'hemat', 'road-trip', 'sepeda', 'spot-foto'],
     ratingAvg: 4.8,
     isFeatured: false,
     viewCount: 4120,
-    imageUrl: VERIFIED_IMAGES.natureRidge,
-    facilitySlugs: ['parkir-luas', 'spot-foto'],
+    imageUrl: PLACEHOLDER_IMAGES.natureRidge,
+    facilitySlugs: ['spot-foto'],
   },
   {
     slug: 'tabiang-takuruang',
@@ -210,48 +206,20 @@ const SEED_ITEMS: SeedItem[] = [
     categorySlug: 'wisata-lembah-ngarai',
     districtSlug: 'iv-koto',
     summary:
-      'Tebing karst unik yang berdiri kokoh di tengah hamparan sawah dan aliran sungai jernih di Nagari Sianok Anam Suku.',
+      'Formasi batuan menjulang di tengah lembah Ngarai Sianok, bagian dari kawasan Geopark Ngarai Sianok–Maninjau.',
     description:
-      'Tabiang Takuruang yang berada di Jorong Jambak, Nagari Sianok Anam Suku, Kecamatan IV Koto menghadirkan lanskap dramatis berupa bukit tebing batu kapur terisolasi yang dikelilingi persawahan hijau dan aliran sungai kecil. Tempat ini sangat digemari untuk fotografi pagi, wisata santai bersama pasangan atau keluarga, dan bersantai di kafe tepi sawah.',
-    address: 'Jorong Jambak, Nagari Sianok Anam Suku, Kec. IV Koto, Kabupaten Agam',
-    latitude: -0.3125,
-    longitude: 100.3548,
-    priceMin: 5000,
-    priceMax: 15000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 07.00 – 18.00 WIB',
-    contactPhone: '+62 812-6700-1005',
-    tags: ['alam', 'lembah', 'spot-foto', 'pasangan', 'santai', 'hemat'],
+      'Formasi batuan menjulang yang dikelilingi lembah Ngarai Sianok dan termasuk objek dalam kawasan Geopark Ngarai Sianok–Maninjau. Titik alamat jorong, harga tiket, dan jam operasional masih perlu dikonfirmasi langsung.',
+    address: 'Kawasan Sianok, Kecamatan IV Koto, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/tabiang-takuruang1582621768.html',
+    tags: ['alam', 'geowisata', 'lembah', 'tebing', 'spot-foto'],
     ratingAvg: 4.8,
     isFeatured: true,
     viewCount: 5340,
-    imageUrl: VERIFIED_IMAGES.valley,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'spot-foto', 'restoran-kafe'],
-  },
-  {
-    slug: 'puncak-kabun',
-    itemType: TourismItemType.DESTINATION,
-    title: 'Puncak Kabun',
-    categorySlug: 'wisata-alam-pegunungan',
-    districtSlug: 'banuhampu',
-    summary:
-      'Destinasi panorama ketinggian di Sungai Landai yang memadukan kebun sejuk, pemandangan lembah hijau, dan udara pegunungan.',
-    description:
-      'Terletak di Jorong Sungai Landai, Nagari Cingkariang, Kecamatan Banuhampu, Puncak Kabun menjadi pilihan pelarian singkat yang menyegarkan. Pengunjung dapat menikmati suasana perbukitan yang tenang dengan latar Gunung Singgalang serta pemandangan kota dan persawahan dari ketinggian.',
-    address: 'Jorong Sungai Landai, Nagari Cingkariang, Kec. Banuhampu, Kabupaten Agam',
-    latitude: -0.3358,
-    longitude: 100.3694,
-    priceMin: 10000,
-    priceMax: 25000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 08.00 – 18.00 WIB',
-    contactPhone: '+62 812-6700-1006',
-    tags: ['alam', 'pegunungan', 'hemat', 'keluarga', 'spot-foto'],
-    ratingAvg: 4.6,
-    isFeatured: false,
-    viewCount: 2480,
-    imageUrl: VERIFIED_IMAGES.terrace,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'spot-foto'],
+    imageUrl: PLACEHOLDER_IMAGES.valley,
+    facilitySlugs: ['spot-foto'],
   },
   {
     slug: 'danau-tarusan-kamang',
@@ -260,48 +228,43 @@ const SEED_ITEMS: SeedItem[] = [
     categorySlug: 'wisata-danau-air',
     districtSlug: 'kamang-magek',
     summary:
-      'Fenomena danau karst langka di Kamang Mudiak yang secara alami dapat berubah antara hamparan danau air jernih dan padang rumput hijau.',
+      'Danau musiman (Telaga Ajaib) di Kamang Mudiak yang padang rumputnya dapat tergenang air secara alami dari celah batu.',
     description:
-      'Danau Tarusan Kamang berada di Nagari Kamang Mudiak, Kecamatan Kamang Magek. Keunikan hidrologi karstnya membuat kawasan ini bisa terisi air membentuk danau tenang, lalu pada periode tertentu menyusut menjadi padang sabana hijau yang memukau. Cocok bagi wisatawan pecinta geowisata, fotografi alam, dan piknik santai.',
-    address: 'Nagari Kamang Mudiak, Kec. Kamang Magek, Kabupaten Agam',
-    latitude: -0.2286,
-    longitude: 100.4083,
-    priceMin: 10000,
-    priceMax: 20000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 07.00 – 18.00 WIB',
-    contactPhone: '+62 812-6700-1007',
-    tags: ['danau', 'alam', 'unik', 'geowisata', 'hemat', 'keluarga'],
+      'Dikenal sebagai Telaga Ajaib karena hamparan padang rumputnya dapat tergenang air pada waktu tertentu melalui fenomena air yang muncul dari celah batu. Kondisi genangan air berubah secara berkala.',
+    address: 'Nagari Kamang Mudiak, Kecamatan Kamang Magek, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Kondisi genangan air berubah berkala',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/danau-tarusan-kamang1582792438.html',
+    tags: ['danau', 'alam', 'geowisata', 'unik', 'spot-foto'],
     ratingAvg: 4.7,
     isFeatured: false,
     viewCount: 3150,
-    imageUrl: VERIFIED_IMAGES.lakeBoat,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'spot-foto'],
+    imageUrl: PLACEHOLDER_IMAGES.lakeBoat,
+    facilitySlugs: ['spot-foto'],
   },
   {
-    slug: 'wisata-sajuta-janjang',
+    slug: 'sajuta-janjang',
     itemType: TourismItemType.DESTINATION,
-    title: 'Wisata Sajuta Janjang',
+    title: 'Sajuta Janjang',
     categorySlug: 'wisata-alam-pegunungan',
     districtSlug: 'banuhampu',
     summary:
-      'Jalur tangga wisata yang membentang di lereng Gunung Singgalang, sering dijuluki Tembok Besar versi Ranah Minang.',
+      'Jalur tangga panjang di lereng Gunung Singgalang yang menghubungkan beberapa jorong dengan panorama sawah dan pegunungan.',
     description:
-      'Wisata Sajuta Janjang di Nagari Pakan Sinayan, Kecamatan Banuhampu menghadirkan jalur ribuan anak tangga yang menanjak di sisi Gunung Singgalang. Sepanjang pendakian ringan ini, wisatawan disuguhi hamparan perkebunan sayuran, udara pegunungan segar, dan bentang lembah Agam dari ketinggian.',
-    address: 'Nagari Pakan Sinayan, Kec. Banuhampu, Kabupaten Agam',
-    latitude: -0.3519,
-    longitude: 100.3472,
-    priceMin: 10000,
-    priceMax: 20000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 07.00 – 17.30 WIB',
-    contactPhone: '+62 812-6700-1008',
-    tags: ['alam', 'trekking', 'pegunungan', 'hemat', 'olahraga', 'solo'],
+      'Jalur tangga panjang di lereng Gunung Singgalang, Nagari Pakan Sinayan, Kecamatan Banuhampu, yang menghubungkan beberapa jorong serta menawarkan panorama alam, persawahan, dan pegunungan.',
+    address: 'Nagari Pakan Sinayan, Kecamatan Banuhampu, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/sajuta-janjang1582621198.html',
+    tags: ['alam', 'pegunungan', 'trekking', 'tangga', 'spot-foto'],
     ratingAvg: 4.6,
     isFeatured: false,
     viewCount: 2890,
-    imageUrl: VERIFIED_IMAGES.heritage,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'spot-foto'],
+    imageUrl: PLACEHOLDER_IMAGES.heritage,
+    facilitySlugs: ['spot-foto'],
   },
   {
     slug: 'air-terjun-langkuik-tinggi',
@@ -310,417 +273,711 @@ const SEED_ITEMS: SeedItem[] = [
     categorySlug: 'wisata-danau-air',
     districtSlug: 'malalak',
     summary:
-      'Air terjun tersembunyi setinggi hampir 100 meter di hutan tropis Malalak yang menjadi destinasi favorit pecinta trekking alam.',
+      'Air terjun di kawasan hutan Jorong Nyiur, Malalak, dengan akses perjalanan menantang dan vegetasi alam asri.',
     description:
-      'Air Terjun Langkuik Tinggi terletak di kawasan hutan asri Nagari Malalak Selatan, Kecamatan Malalak. Dikelilingi dinding tebing hijau dan vegetasi tropis lebat, aliran airnya yang menjulang tinggi menciptakan kabut sejuk di kolam dasar. Wisatawan disarankan menggunakan alas kaki trekking dan didampingi pemandu lokal untuk keamanan maksimal.',
-    address: 'Jorong Nyiur, Nagari Malalak Selatan, Kec. Malalak, Kabupaten Agam',
-    latitude: -0.4158,
-    longitude: 100.2896,
-    priceMin: 10000,
-    priceMax: 25000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 07.30 – 16.30 WIB',
-    contactPhone: '+62 812-6700-1009',
-    tags: ['alam', 'air-terjun', 'trekking', 'petualangan', 'solo', 'grup'],
+      'Air terjun yang berada di kawasan hutan Jorong Nyiur, Kecamatan Malalak, dengan akses perjalanan trekking yang menantang. Lingkungannya masih memiliki vegetasi dan keanekaragaman alam yang terjaga.',
+    address: 'Jorong Nyiur, Kecamatan Malalak, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/air-terjun-langkuik-tinggi1582792332.html',
+    tags: ['alam', 'air-terjun', 'trekking', 'petualangan', 'hutan'],
     ratingAvg: 4.8,
     isFeatured: false,
     viewCount: 3260,
-    imageUrl: VERIFIED_IMAGES.waterfall,
-    facilitySlugs: ['parkir-luas', 'spot-foto'],
+    imageUrl: PLACEHOLDER_IMAGES.waterfall,
+    facilitySlugs: ['spot-foto'],
   },
   {
-    slug: 'ngarai-sianok',
+    slug: 'kawasan-ngarai-sianok-agam',
     itemType: TourismItemType.DESTINATION,
-    title: 'Ngarai Sianok (Sisi Kabupaten Agam)',
+    title: 'Kawasan Ngarai Sianok (Sisi Agam)',
     categorySlug: 'wisata-lembah-ngarai',
     districtSlug: 'iv-koto',
     summary:
-      'Lembah curam berdinding tebing hijau yang membentang di perbatasan Kabupaten Agam dan Bukittinggi dengan panorama sawah dan sungai.',
+      'Lembah curam memanjang dari Koto Gadang menuju Sianok Anam Suku yang berada di wilayah administratif Kabupaten Agam.',
     description:
-      'Bagian lembah dan nagari-nagari bersejarah Ngarai Sianok seperti Nagari Sianok Anam Suku dan Koto Gadang berada secara administratif di Kecamatan IV Koto, Kabupaten Agam. Pemandangan dinding tebing curam, hamparan sawah hijau, dan udara pagi berkabut menjadikannya salah satu lanskap ikonik Sumatera Barat.',
-    address: 'Nagari Sianok Anam Suku & Koto Gadang, Kec. IV Koto, Kabupaten Agam',
-    latitude: -0.3106,
-    longitude: 100.3589,
+      'Lembah curam yang memanjang dari kawasan Koto Gadang menuju Sianok Anam Suku. Kawasan Ngarai Sianok berada di perbatasan Kota Bukittinggi dan Kabupaten Agam; entri ini khusus memuat bagian yang berada di sisi Kabupaten Agam.',
+    address: 'Nagari Koto Gadang dan Nagari Sianok Anam Suku, Kecamatan IV Koto, Kabupaten Agam, Sumatera Barat',
     priceMin: 0,
-    priceMax: 15000,
-    priceUnit: 'orang',
-    operatingHours: 'Setiap hari, 06.00 – 18.00 WIB',
-    contactPhone: '+62 812-6700-1010',
-    tags: ['alam', 'lembah', 'sejarah', 'keluarga', 'budaya', 'hemat', 'spot-foto'],
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/kawasan-ngarai-sianok1582100580.html',
+    tags: ['alam', 'lembah', 'geowisata', 'budaya', 'spot-foto'],
     ratingAvg: 4.9,
     isFeatured: true,
     viewCount: 6890,
-    imageUrl: VERIFIED_IMAGES.valley,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'spot-foto', 'restoran-kafe'],
+    imageUrl: PLACEHOLDER_IMAGES.valley,
+    facilitySlugs: ['spot-foto'],
+  },
+  {
+    slug: 'taman-muko-muko',
+    itemType: TourismItemType.DESTINATION,
+    title: 'Taman Muko-Muko',
+    categorySlug: 'wisata-danau-air',
+    districtSlug: 'tanjung-raya',
+    summary:
+      'Area rekreasi tepian Danau Maninjau di Nagari Koto Malintang, dekat PLTA Maninjau, untuk beristirahat menikmati danau.',
+    description:
+      'Area rekreasi di tepian Danau Maninjau, Nagari Koto Malintang, tidak jauh dari PLTA Maninjau. Dibangun sebagai tempat beristirahat dan menikmati pemandangan danau serta lokasi langganan festival budaya kawasan Maninjau.',
+    address: 'Nagari Koto Malintang, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://disparpora.agamkab.go.id/wisata/alam/taman-muko-muko1582532234.html',
+    tags: ['danau', 'taman', 'alam', 'santai', 'keluarga'],
+    ratingAvg: 4.6,
+    isFeatured: false,
+    viewCount: 2540,
+    imageUrl: PLACEHOLDER_IMAGES.coast,
+    facilitySlugs: ['ramah-keluarga', 'spot-foto'],
   },
 
-  // ================= 4 KULINER KHAS (CULINARY) =================
+  // ================= 6 KULINER KHAS (CULINARY) =================
   {
-    slug: 'itiak-lado-mudo-koto-gadang',
+    slug: 'palai-rinuak-uni-nel',
     itemType: TourismItemType.CULINARY,
-    title: 'Itiak Lado Mudo Koto Gadang',
-    categorySlug: 'kuliner-minang-agam',
-    districtSlug: 'iv-koto',
-    summary:
-      'Sajian bebek ungkep bumbu cabai hijau khas Koto Gadang yang gurih, harum rempah, dan menjadi ikon kuliner Kabupaten Agam.',
-    description:
-      'Itiak Lado Mudo merupakan kuliner warisan dari kawasan Koto Gadang dan Ngarai Sianok di Kecamatan IV Koto. Daging itik muda dimasak perlahan bersama cabai hijau tumbuk, serai, daun jeruk, dan rempah Minang sehingga empuk serta kaya rasa.',
-    address: 'Jl. Raya Koto Gadang – Sianok, Kec. IV Koto, Kabupaten Agam',
-    latitude: -0.3142,
-    longitude: 100.3511,
-    priceMin: 35000,
-    priceMax: 85000,
-    priceUnit: 'porsi',
-    operatingHours: 'Setiap hari, 09.30 – 20.30 WIB',
-    contactPhone: '+62 812-6700-2001',
-    tags: ['kuliner', 'budaya', 'tradisional', 'halal', 'keluarga'],
-    ratingAvg: 4.9,
-    isFeatured: true,
-    viewCount: 4410,
-    imageUrl: VERIFIED_IMAGES.culinary1,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'restoran-kafe'],
-  },
-  {
-    slug: 'rinuak-pensi-tepi-maninjau',
-    itemType: TourismItemType.CULINARY,
-    title: 'Palai Rinuak & Pensi Tepi Danau Maninjau',
+    title: 'Palai Rinuak Uni Nel',
     categorySlug: 'kuliner-minang-agam',
     districtSlug: 'tanjung-raya',
     summary:
-      'Olahan ikan rinuak dan kerang air tawar pensi endemik Danau Maninjau yang dipanggang dalam daun pisang berbumbu kunyit.',
+      'Rumah makan olahan ikan rinuak khas Danau Maninjau: palai, peyek, rakik, dan perkedel rinuak.',
     description:
-      'Ikan rinuak dan pensi hanya hidup alami di perairan jernih Danau Maninjau. Di kedai tepi danau Kecamatan Tanjung Raya, wisatawan dapat mencicipi palai rinuak hangat, peyek rinuak renyah, hingga tumis pensi pedas manis sambil menikmati pemandangan danau.',
-    address: 'Kawasan Dermaga Nagari Maninjau, Kec. Tanjung Raya, Kabupaten Agam',
-    latitude: -0.3189,
-    longitude: 100.2201,
-    priceMin: 15000,
-    priceMax: 45000,
-    priceUnit: 'porsi',
-    operatingHours: 'Setiap hari, 08.00 – 21.00 WIB',
-    contactPhone: '+62 812-6700-2002',
-    tags: ['kuliner', 'danau', 'hemat', 'tradisional', 'halal'],
+      'Rumah makan di kawasan Gasang, Nagari Maninjau, yang dikenal dengan olahan ikan rinuak khas Danau Maninjau. Menyediakan palai, peyek, rakik, dan perkedel rinuak.',
+    address: 'Gasang, Jalan Maninjau–Lubuk Basung, Nagari Maninjau, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://kuliner.visitbeautifulwestsumatra.id/spot-kuliner/palai-rinuak-uni-nel/',
+    tags: ['kuliner', 'rinuak', 'danau', 'tradisional', 'rumah-makan'],
     ratingAvg: 4.8,
-    isFeatured: false,
-    viewCount: 3580,
-    imageUrl: VERIFIED_IMAGES.culinary2,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'restoran-kafe'],
+    isFeatured: true,
+    viewCount: 3820,
+    imageUrl: PLACEHOLDER_IMAGES.culinary1,
+    facilitySlugs: ['restoran-kafe'],
   },
   {
-    slug: 'kopi-lereng-singgalang-matur',
+    slug: 'rm-batu-lambuik',
     itemType: TourismItemType.CULINARY,
-    title: 'Kedai Kopi & Gula Tebu Puncak Lawang',
-    categorySlug: 'kopi-kudapan-lokal',
-    districtSlug: 'matur',
-    summary:
-      'Seduhan kopi dataran tinggi dan teh tradisional ditemani kudapan gula tebu hangat dengan latar pemandangan awan Danau Maninjau.',
-    description:
-      'Nikmati suasana berkabut pagi di Kecamatan Matur dengan secangkir kopi sangrai lokal, teh talua hangat, serta olahan gula tebu tradisional dari kebun sekitar Nagari Lawang.',
-    address: 'Jl. Puncak Lawang No. 8, Kec. Matur, Kabupaten Agam',
-    latitude: -0.2662,
-    longitude: 100.2442,
-    priceMin: 15000,
-    priceMax: 40000,
-    priceUnit: 'porsi',
-    operatingHours: 'Setiap hari, 07.00 – 20.00 WIB',
-    contactPhone: '+62 812-6700-2003',
-    tags: ['kuliner', 'kopi', 'santai', 'pasangan', 'solo', 'hemat'],
-    ratingAvg: 4.8,
-    isFeatured: false,
-    viewCount: 2910,
-    imageUrl: VERIFIED_IMAGES.coffee,
-    facilitySlugs: ['wi-fi', 'mushola', 'toilet-bersih', 'spot-foto', 'restoran-kafe'],
-  },
-  {
-    slug: 'katupek-gulai-paku-banuhampu',
-    itemType: TourismItemType.CULINARY,
-    title: 'Katupek Gulai Paku Pagi Banuhampu',
+    title: 'Rumah Makan Batu Lambuik',
     categorySlug: 'kuliner-minang-agam',
-    districtSlug: 'banuhampu',
+    districtSlug: 'tanjung-raya',
     summary:
-      'Sarapan khas Ranah Minang berupa ketupat lembut dengan kuah santan daun pakis muda yang gurih dan aromatik.',
+      'Rumah makan di jalur wisata Maninjau–Lubuk Basung dengan hidangan khas Minangkabau dan olahan ikan lokal.',
     description:
-      'Menjadi pilihan sarapan favorit sebelum mendaki Sajuta Janjang atau berkunjung ke Puncak Kabun. Disajikan segar setiap pagi bersama kerupuk merah dan telur rebus bumbu.',
-    address: 'Pasar Nagari Cingkariang, Kec. Banuhampu, Kabupaten Agam',
-    latitude: -0.3412,
-    longitude: 100.3724,
-    priceMin: 12000,
-    priceMax: 25000,
-    priceUnit: 'porsi',
-    operatingHours: 'Setiap hari, 06.00 – 11.30 WIB',
-    contactPhone: '+62 812-6700-2004',
-    tags: ['kuliner', 'sarapan', 'hemat', 'tradisional', 'halal'],
+      'Rumah makan di jalur wisata Maninjau–Lubuk Basung, Nagari Bayua, Kecamatan Tanjung Raya. Tercatat dalam Sisparnas Kemenparekraf dan dikenal dengan hidangan khas Minangkabau serta olahan ikan lokal.',
+    address: 'Jalan Maninjau–Lubuk Basung, Nagari Bayua, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://sisparnas.kemenpar.go.id/p/71938',
+    tags: ['kuliner', 'minang', 'ikan', 'rumah-makan'],
     ratingAvg: 4.7,
     isFeatured: false,
-    viewCount: 2140,
-    imageUrl: VERIFIED_IMAGES.culinary2,
-    facilitySlugs: ['parkir-luas', 'toilet-bersih', 'restoran-kafe'],
+    viewCount: 2410,
+    imageUrl: PLACEHOLDER_IMAGES.culinary2,
+    facilitySlugs: ['restoran-kafe'],
   },
-
-  // ================= 2 AKOMODASI (ACCOMMODATION) =================
   {
-    slug: 'nuansa-maninjau-eco-lodge',
-    itemType: TourismItemType.ACCOMMODATION,
-    title: 'Resort & Eco-Lodge Tepi Danau Maninjau',
-    categorySlug: 'resor-eco-lodge',
+    slug: 'rm-adek-maninjau',
+    itemType: TourismItemType.CULINARY,
+    title: 'Rumah Makan Adek',
+    categorySlug: 'kuliner-minang-agam',
     districtSlug: 'tanjung-raya',
     summary:
-      'Penginapan bernuansa alam di perbukitan tepi danau dengan balkon pribadi menghadap kaldera Maninjau dan sarapan tradisional.',
+      'Amenitas rumah makan lokal di jalur Maninjau–Lubuk Basung yang tercatat pada direktori Sisparnas.',
     description:
-      'Akomodasi nyaman untuk keluarga maupun pasangan yang ingin menikmati malam tenang di tepian Danau Maninjau serta kemudahan akses menuju rute Kelok 44 dan Puncak Lawang.',
-    address: 'Nagari Sungai Batang, Kec. Tanjung Raya, Kabupaten Agam',
-    latitude: -0.3155,
-    longitude: 100.2145,
-    priceMin: 450000,
-    priceMax: 1200000,
-    priceUnit: 'malam',
-    operatingHours: 'Resepsionis 24 Jam',
-    contactPhone: '+62 812-6700-3001',
-    tags: ['akomodasi', 'danau', 'keluarga', 'pasangan', 'alam'],
+      'Tercatat sebagai amenitas rumah makan dalam Sistem Informasi Sarana Pariwisata Nasional (Sisparnas) di Nagari Maninjau. Catatan: status verifikasi Dinas Pariwisata pada direktori masih perlu dikonfirmasi.',
+    address: 'Jalan Maninjau–Lubuk Basung, Nagari Maninjau, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://sisparnas.kemenpar.go.id/p/71472',
+    tags: ['kuliner', 'rumah-makan', 'lokal'],
+    ratingAvg: 4.4,
+    isFeatured: false,
+    viewCount: 980,
+    imageUrl: PLACEHOLDER_IMAGES.culinary2,
+    facilitySlugs: ['restoran-kafe'],
+  },
+  {
+    slug: 'rm-parit-indah',
+    itemType: TourismItemType.CULINARY,
+    title: 'Rumah Makan Parit Indah',
+    categorySlug: 'kuliner-minang-agam',
+    districtSlug: 'tanjung-raya',
+    summary:
+      'Rumah makan lokal di Jalan Raya Maninjau, Nagari Koto Kaciak, tercatat dalam direktori Sisparnas.',
+    description:
+      'Tercatat sebagai amenitas rumah makan di kawasan wisata Tanjung Raya. Catatan: status verifikasi Dinas Pariwisata pada direktori Sisparnas belum terpenuhi dan perlu konfirmasi lapangan.',
+    address: 'Jalan Raya Maninjau, Nagari Koto Kaciak, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://sisparnas.kemenpar.go.id/p/71605',
+    tags: ['kuliner', 'rumah-makan', 'lokal'],
+    ratingAvg: 4.3,
+    isFeatured: false,
+    viewCount: 840,
+    imageUrl: PLACEHOLDER_IMAGES.culinary1,
+    facilitySlugs: ['restoran-kafe'],
+  },
+  {
+    slug: 'kuliner-palai-rinuak',
+    itemType: TourismItemType.CULINARY,
+    title: 'Palai Rinuak (Kuliner Tradisional)',
+    categorySlug: 'kopi-kudapan-lokal',
+    districtSlug: 'tanjung-raya',
+    summary:
+      'Produk kuliner khas Danau Maninjau berupa olahan ikan rinuak berbumbu kelapa yang dibungkus dan dimasak seperti pepes.',
+    description:
+      'Palai Rinuak merupakan jenis makanan tradisional khas kawasan Danau Maninjau, bukan nama restoran tertentu. Ikan rinuak dibumbui kelapa parut dan rempah lalu dibungkus daun pisang serta dimasak hingga harum.',
+    address: 'Nagari Maninjau, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://infopublik.id/kategori/nusantara/814304/index.html',
+    tags: ['kuliner', 'tradisional', 'rinuak', 'danau', 'produk-lokal'],
     ratingAvg: 4.9,
     isFeatured: false,
     viewCount: 3120,
-    imageUrl: VERIFIED_IMAGES.villa1,
-    facilitySlugs: ['parkir-luas', 'wi-fi', 'ramah-keluarga', 'restoran-kafe', 'spot-foto'],
-    accommodationDetail: {
-      starRating: 4,
-      checkInTime: '14:00 WIB',
-      checkOutTime: '12:00 WIB',
-      roomTypes: [
-        { name: 'Deluxe Lake View', capacity: 2, price: 650000 },
-        { name: 'Family Cottage', capacity: 4, price: 1150000 },
-      ],
-    },
+    imageUrl: PLACEHOLDER_IMAGES.coffee,
+    facilitySlugs: [],
   },
   {
-    slug: 'homestay-kabut-puncak-lawang',
-    itemType: TourismItemType.ACCOMMODATION,
-    title: 'Homestay & Glamping Puncak Lawang',
-    categorySlug: 'homestay-nagari',
-    districtSlug: 'matur',
-    summary:
-      'Penginapan kayu hangat dekat titik paralayang Puncak Lawang yang ideal untuk menikmati matahari terbit di atas hamparan awan.',
-    description:
-      'Dikelola bersama masyarakat Nagari Lawang, homestay ini menyediakan kamar nyaman berhawa pegunungan tanpa perlu AC serta layanan api unggun dan sarapan kopi kebun lokal.',
-    address: 'Nagari Lawang, Kec. Matur, Kabupaten Agam',
-    latitude: -0.2638,
-    longitude: 100.2457,
-    priceMin: 220000,
-    priceMax: 550000,
-    priceUnit: 'malam',
-    operatingHours: 'Resepsionis 06.00 – 23.00 WIB',
-    contactPhone: '+62 812-6700-3002',
-    tags: ['akomodasi', 'hemat', 'pegunungan', 'sunrise', 'solo', 'pasangan'],
-    ratingAvg: 4.7,
-    isFeatured: false,
-    viewCount: 2430,
-    imageUrl: VERIFIED_IMAGES.villa2,
-    facilitySlugs: ['parkir-luas', 'wi-fi', 'mushola', 'toilet-bersih', 'ramah-keluarga'],
-    accommodationDetail: {
-      starRating: 3,
-      checkInTime: '13:00 WIB',
-      checkOutTime: '12:00 WIB',
-      roomTypes: [
-        { name: 'Kamar Kayu Standar', capacity: 2, price: 220000 },
-        { name: 'Tenda Glamping Valley', capacity: 3, price: 480000 },
-      ],
-    },
-  },
-
-  // ================= 2 TRANSPORTASI (TRANSPORTATION) =================
-  {
-    slug: 'shuttle-bukittinggi-matur-maninjau',
-    itemType: TourismItemType.TRANSPORTATION,
-    title: 'Travel & Shuttle Rute Bukittinggi – Matur – Maninjau',
-    categorySlug: 'angkutan-wisata-resmi',
-    districtSlug: 'matur',
-    summary:
-      'Layanan angkutan wisata berjadwal yang menghubungkan Bukittinggi, Kec. IV Koto, Puncak Lawang, Kelok 44, hingga Danau Maninjau.',
-    description:
-      'Solusi transportasi praktis bagi wisatawan tanpa kendaraan pribadi untuk menjangkau destinasi utama Kabupaten Agam dengan pengemudi lokal berpengalaman melewati jalur tanjakan dan Kelok 44.',
-    address: 'Terminal Wisata Matur & Simpang IV Koto, Kabupaten Agam',
-    latitude: -0.2735,
-    longitude: 100.2815,
-    priceMin: 35000,
-    priceMax: 75000,
-    priceUnit: 'perjalanan',
-    operatingHours: 'Setiap hari, 06.30 – 18.00 WIB',
-    contactPhone: '+62 812-6700-4001',
-    tags: ['transportasi', 'hemat', 'rute', 'keluarga', 'solo'],
-    ratingAvg: 4.7,
-    isFeatured: false,
-    viewCount: 1920,
-    imageUrl: VERIFIED_IMAGES.bus,
-    facilitySlugs: ['ramah-keluarga', 'akses-difabel'],
-    transportationDetail: {
-      vehicleType: 'Minibus Wisata AC (Elf / HiAce)',
-      routeInfo: 'Bukittinggi – IV Koto – Matur – Puncak Lawang – Kelok 44 – Maninjau',
-      capacity: '12–16 penumpang per keberangkatan',
-      scheduleInfo: 'Berangkat setiap 60 menit (06.30 – 18.00 WIB)',
-    },
-  },
-  {
-    slug: 'rental-mobil-motor-jelajah-agam',
-    itemType: TourismItemType.TRANSPORTATION,
-    title: 'Koperasi Rental Mobil & Motor Jelajah Agam',
-    categorySlug: 'rental-kendaraan',
-    districtSlug: 'banuhampu',
-    summary:
-      'Sewa armada terawat (MPV keluarga, city car, motor) dengan opsi sopir lokal ramah untuk tur lintas kecamatan Kabupaten Agam.',
-    description:
-      'Cocok untuk menjelajahi Danau Tarusan Kamang, Sajuta Janjang, Puncak Kabun, hingga Air Terjun Langkuik Tinggi dalam satu rencana perjalanan fleksibel.',
-    address: 'Jl. Padang Lua – Banuhampu, Kec. Banuhampu, Kabupaten Agam',
-    latitude: -0.3321,
-    longitude: 100.3812,
-    priceMin: 90000,
-    priceMax: 600000,
-    priceUnit: 'hari',
-    operatingHours: 'Setiap hari, 06.00 – 22.00 WIB',
-    contactPhone: '+62 812-6700-4002',
-    tags: ['transportasi', 'fleksibel', 'keluarga', 'grup'],
-    ratingAvg: 4.8,
-    isFeatured: false,
-    viewCount: 1650,
-    imageUrl: VERIFIED_IMAGES.car,
-    facilitySlugs: ['parkir-luas', 'ramah-keluarga'],
-    transportationDetail: {
-      vehicleType: 'Motor Matik, MPV Keluarga, & Van Wisata',
-      routeInfo: 'Antar-jemput area Agam, Bukittinggi, dan Bandara Minangkabau',
-      capacity: '2 orang (motor) hingga 14 orang (HiAce)',
-      scheduleInfo: 'Reservasi fleksibel 24 jam',
-    },
-  },
-
-  // ================= 2 PEMANDU WISATA (TOUR_GUIDE) =================
-  {
-    slug: 'pemandu-trekking-langkuik-paralayang',
-    itemType: TourismItemType.TOUR_GUIDE,
-    title: 'Pemandu Ekowisata & Trekking Agam — Hendri Saputra',
-    categorySlug: 'pemandu-alam-budaya',
-    districtSlug: 'malalak',
-    summary:
-      'Pemandu bersertifikat spesialis jalur trekking Air Terjun Langkuik Tinggi, pendakian ringan Sajuta Janjang, dan koordinasi paralayang.',
-    description:
-      'Berpengalaman mendampingi wisatawan domestik dan mancanegara menyusuri alam perbukitan Agam dengan standar keselamatan lapangan, pengenalan flora lokal, dan dokumentasi perjalanan.',
-    address: 'Basecamp Wisata Malalak Selatan, Kec. Malalak, Kabupaten Agam',
-    latitude: -0.4112,
-    longitude: 100.2934,
-    priceMin: 200000,
-    priceMax: 450000,
-    priceUnit: 'hari',
-    operatingHours: 'Sesuai reservasi, 06.00 – 19.00 WIB',
-    contactPhone: '+62 812-6700-5001',
-    tags: ['pemandu', 'trekking', 'alam', 'petualangan', 'grup'],
-    ratingAvg: 4.9,
-    isFeatured: false,
-    viewCount: 1480,
-    imageUrl: VERIFIED_IMAGES.guide,
-    facilitySlugs: ['ramah-keluarga', 'spot-foto'],
-    tourGuideDetail: {
-      languages: ['Bahasa Indonesia', 'Bahasa Minang', 'English'],
-      certificationNo: 'BNSP-PW-AGAM-2025-018',
-      experienceYears: 8,
-      serviceArea: 'Malalak, Matur, Banuhampu, Tanjung Raya',
-    },
-  },
-  {
-    slug: 'pemandu-sejarah-budaya-sianok',
-    itemType: TourismItemType.TOUR_GUIDE,
-    title: 'Pemandu Sejarah & Budaya Koto Gadang — Nadia Rahman',
-    categorySlug: 'pemandu-alam-budaya',
-    districtSlug: 'iv-koto',
-    summary:
-      'Tur jalan kaki sejarah Ngarai Sianok, Tabiang Takuruang, kerajinan perak Koto Gadang, dan wisata kuliner tradisional Minangkabau.',
-    description:
-      'Membantu wisatawan memahami filosofi adat Alam Takambang Jadi Guru, arsitektur rumah gadang, dan kisah tokoh sejarah asal Agam dalam rute setengah hari maupun penuh.',
-    address: 'Pusat Informasi Wisata Nagari Koto Gadang, Kec. IV Koto, Kabupaten Agam',
-    latitude: -0.3138,
-    longitude: 100.3522,
-    priceMin: 175000,
-    priceMax: 350000,
-    priceUnit: 'hari',
-    operatingHours: 'Sesuai reservasi, 07.30 – 18.00 WIB',
-    contactPhone: '+62 812-6700-5002',
-    tags: ['pemandu', 'budaya', 'sejarah', 'kuliner', 'edukasi', 'keluarga'],
-    ratingAvg: 4.9,
-    isFeatured: false,
-    viewCount: 1390,
-    imageUrl: VERIFIED_IMAGES.heritage,
-    facilitySlugs: ['ramah-keluarga'],
-    tourGuideDetail: {
-      languages: ['Bahasa Indonesia', 'English'],
-      certificationNo: 'BNSP-PW-AGAM-2025-042',
-      experienceYears: 6,
-      serviceArea: 'IV Koto, Kamang Magek, Banuhampu',
-    },
-  },
-
-  // ================= 2 EVENT & FESTIVAL (EVENT) =================
-  {
-    slug: 'festival-pesona-danau-maninjau-2027',
-    itemType: TourismItemType.EVENT,
-    title: 'Festival Pesona Danau Maninjau 2027',
-    categorySlug: 'festival-budaya-olahraga',
+    slug: 'randang-paku-jo-pensi',
+    itemType: TourismItemType.CULINARY,
+    title: 'Randang Paku Jo Pensi',
+    categorySlug: 'kopi-kudapan-lokal',
     districtSlug: 'tanjung-raya',
     summary:
-      'Agenda pariwisata tahunan di tepi Danau Maninjau memadukan seni tradisi Minangkabau, lomba perahu hias, dan bazar kuliner rinuak.',
+      'Olahan pakis dan pensi Danau Maninjau berbumbu rendang, terdaftar sebagai produk wisata Desa Wisata Maninjau.',
     description:
-      'Diselenggarakan di kawasan Danau Maninjau Kecamatan Tanjung Raya sebagai ajang promosi potensi pariwisata dan UMKM Kabupaten Agam. Pengunjung dapat menikmati pertunjukan randai, musik talempong, pawai budaya nagari, serta pasar kuliner khas.',
-    address: 'Kawasan Dermaga Utama Danau Maninjau, Kec. Tanjung Raya, Kabupaten Agam',
-    latitude: -0.3204,
-    longitude: 100.2195,
+      'Olahan pakis (paku) dan kerang pensi Danau Maninjau yang dimasak dengan bumbu rendang hingga mengering. Terdaftar sebagai produk kuliner wisata Desa Wisata Maninjau di Jadesta Kemenparekraf.',
+    address: 'Desa Wisata Maninjau, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 10000,
+    priceMax: 10000,
+    priceUnit: 'paket mulai',
+    contactWebsite: 'https://jadesta.kemenpar.go.id/paket/randang_paku_jo_pensi',
+    tags: ['kuliner', 'tradisional', 'pensi', 'danau', 'hemat', 'produk-lokal'],
+    ratingAvg: 4.8,
+    isFeatured: false,
+    viewCount: 2290,
+    imageUrl: PLACEHOLDER_IMAGES.culinary2,
+    facilitySlugs: [],
+  },
+
+  // ================= 8 AKOMODASI (ACCOMMODATION) =================
+  {
+    slug: 'parkside-nuansa-maninjau-resort',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: 'Parkside Nuansa Maninjau Resort',
+    categorySlug: 'resor-eco-lodge',
+    districtSlug: 'matur',
+    summary:
+      'Resort dengan pemandangan Danau Maninjau berisi 56 kamar/suite, kolam renang, restoran, gym, sauna, dan lapangan olahraga.',
+    description:
+      'Resort di kawasan Embun Pagi, Nagari Matua Mudiak, Kecamatan Matur, dengan panorama Danau Maninjau. Memiliki 56 kamar/suite menurut situs resminya beserta kolam renang, restoran, gym, sauna, dan lapangan olahraga. Tarif kamar perlu dikonfirmasi langsung.',
+    address: 'Embun Pagi, Nagari Matua Mudiak, Kecamatan Matur, Kabupaten Agam, Sumatera Barat',
     priceMin: 0,
-    priceMax: 20000,
-    priceUnit: 'tiket',
-    operatingHours: '09.00 – 22.00 WIB',
-    contactPhone: '+62 812-6700-6001',
-    tags: ['event', 'festival', 'budaya', 'danau', 'kuliner', 'keluarga'],
-    ratingAvg: 4.9,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Check-in 14.00, check-out 12.00',
+    contactWebsite: 'https://www.parksidehotels.com/parkside-nuansa-maninjau-resort/',
+    tags: ['akomodasi', 'resort', 'danau', 'keluarga', 'panorama'],
+    ratingAvg: 4.8,
     isFeatured: true,
-    viewCount: 5120,
-    imageUrl: VERIFIED_IMAGES.festival,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'spot-foto'],
-    eventDetail: {
-      startDate: new Date('2027-02-12T02:00:00Z'),
-      endDate: new Date('2027-02-14T15:00:00Z'),
-      organizer: 'Dinas Pariwisata Pemuda dan Olahraga Kabupaten Agam',
-      ticketInfo: 'Area terbuka gratis, registrasi khusus untuk tribun utama & lomba.',
+    viewCount: 3420,
+    imageUrl: PLACEHOLDER_IMAGES.villa1,
+    facilitySlugs: ['restoran-kafe', 'ramah-keluarga', 'spot-foto'],
+    accommodationDetail: {
+      checkInTime: '14:00 WIB',
+      checkOutTime: '12:00 WIB',
     },
   },
   {
-    slug: 'agam-paralayang-puncak-lawang-2027',
-    itemType: TourismItemType.EVENT,
-    title: 'Kejuaraan Paralayang & Pekan Budaya Puncak Lawang',
-    categorySlug: 'festival-budaya-olahraga',
-    districtSlug: 'matur',
-    summary:
-      'Kompetisi paralayang lintas negara di langit Puncak Lawang lengkap dengan pameran kopi kebun, gula tebu, dan hiburan akustik.',
+    slug: 'hotel-sakura-syariah-lubuk-basung',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: 'Hotel Sakura Syariah',
+    categorySlug: 'resor-eco-lodge',
+    districtSlug: 'lubuk-basung',
+    summary: 'Hotel berkonsep syariah yang berlokasi di pusat Nagari Lubuk Basung, Kabupaten Agam.',
     description:
-      'Menggabungkan atraksi olahraga dirgantara kelas internasional dengan promosi produk ekonomi kreatif nagari se-Kabupaten Agam. Penonton dapat menyaksikan puluhan atlet melayang di atas lanskap Danau Maninjau.',
-    address: 'Arena Lepas Landas Puncak Lawang, Kec. Matur, Kabupaten Agam',
-    latitude: -0.2647,
-    longitude: 100.2451,
-    priceMin: 15000,
-    priceMax: 35000,
-    priceUnit: 'tiket',
-    operatingHours: '08.00 – 18.00 WIB',
-    contactPhone: '+62 812-6700-6002',
-    tags: ['event', 'paralayang', 'pegunungan', 'olahraga', 'budaya', 'spot-foto'],
-    ratingAvg: 4.8,
+      'Hotel berkonsep syariah di Jalan Diponegoro, pusat Kecamatan Lubuk Basung. Bersumber dari listing lokasi bisnis; tarif kamar dan fasilitas rinci perlu dikonfirmasi langsung.',
+    address: 'Jalan Diponegoro No. 241, Nagari Lubuk Basung, Kecamatan Lubuk Basung, Kabupaten Agam, Sumatera Barat 26452',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://www.google.com/maps/search/?api=1&query=Hotel+Sakura+Syariah+Lubuk+Basung',
+    tags: ['akomodasi', 'hotel', 'syariah', 'lubuk-basung'],
+    ratingAvg: 4.4,
     isFeatured: false,
-    viewCount: 4230,
-    imageUrl: VERIFIED_IMAGES.coast,
-    facilitySlugs: ['parkir-luas', 'mushola', 'toilet-bersih', 'ramah-keluarga', 'spot-foto', 'restoran-kafe'],
+    viewCount: 1120,
+    imageUrl: PLACEHOLDER_IMAGES.villa2,
+    facilitySlugs: [],
+  },
+  {
+    slug: 'homestay-raudhatul-jannah-candung',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: 'Homestay Raudhatul Jannah',
+    categorySlug: 'homestay-nagari',
+    districtSlug: 'candung',
+    summary: 'Homestay lokal di kawasan Koto Hilalang, Nagari Lambah, Kecamatan Candung.',
+    description:
+      'Homestay lokal di Kecamatan Candung yang tercatat pada direktori lokasi bisnis. Tarif dan status operasional rinci perlu dikonfirmasi langsung.',
+    address: 'Koto Hilalang, Nagari Lambah, Kecamatan Candung, Kabupaten Agam, Sumatera Barat 26192',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://www.google.com/maps/search/?api=1&query=Homestay+Raudhatul+Jannah+Candung+Agam',
+    tags: ['akomodasi', 'homestay', 'candung'],
+    ratingAvg: 4.4,
+    isFeatured: false,
+    viewCount: 780,
+    imageUrl: PLACEHOLDER_IMAGES.villa2,
+    facilitySlugs: [],
+  },
+  {
+    slug: 'homestay-syariah-mamaku-lubuk-basung',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: "Homestay Syari'ah Mamaku",
+    categorySlug: 'homestay-nagari',
+    districtSlug: 'lubuk-basung',
+    summary: 'Penginapan rumahan berkonsep syariah untuk keluarga di kawasan Balai Ahad, Lubuk Basung.',
+    description:
+      'Penginapan rumahan berkonsep syariah di Jalan Pemuda, Nagari Lubuk Basung. Tarif kamar dan fasilitas lengkap perlu dikonfirmasi langsung kepada pengelola.',
+    address: 'Jalan Pemuda, Balai Ahad, Nagari Lubuk Basung, Kecamatan Lubuk Basung, Kabupaten Agam, Sumatera Barat 26451',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://www.google.com/maps/search/?api=1&query=Homestay+Syariah+Mamaku+Lubuk+Basung',
+    tags: ['akomodasi', 'homestay', 'syariah', 'keluarga'],
+    ratingAvg: 4.5,
+    isFeatured: false,
+    viewCount: 830,
+    imageUrl: PLACEHOLDER_IMAGES.villa2,
+    facilitySlugs: ['ramah-keluarga'],
+  },
+  {
+    slug: 'bagoes-view-cottages-maninjau',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: 'Bagoes View Cottages and Monggong Cafe',
+    categorySlug: 'resor-eco-lodge',
+    districtSlug: 'tanjung-raya',
+    summary: 'Akomodasi cottage di jalur Maninjau–Lubuk Basung yang dilengkapi kafe.',
+    description:
+      'Akomodasi berbentuk cottage di kawasan Nagari Maninjau, Kecamatan Tanjung Raya, yang juga memiliki fasilitas kafe. Tarif kamar perlu dikonfirmasi langsung.',
+    address: 'Jalan Maninjau–Lubuk Basung, Nagari Maninjau, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat 26471',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://www.google.com/maps/search/?api=1&query=Bagoes+View+Cottages+Maninjau',
+    tags: ['akomodasi', 'cottage', 'kafe', 'danau'],
+    ratingAvg: 4.5,
+    isFeatured: false,
+    viewCount: 1360,
+    imageUrl: PLACEHOLDER_IMAGES.villa1,
+    facilitySlugs: ['restoran-kafe'],
+  },
+  {
+    slug: 'rumah-pakankamih-tilatang-kamang',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: 'Rumah Pakankamih',
+    categorySlug: 'homestay-nagari',
+    districtSlug: 'tilatang-kamang',
+    summary: 'Akomodasi villa dengan area berkumpul untuk keluarga dan rombongan di Nagari Gadut.',
+    description:
+      'Akomodasi villa untuk keluarga maupun rombongan di kawasan Gadut, Kecamatan Tilatang Kamang. Tarif sewa dan jadwal ketersediaan perlu dikonfirmasi langsung.',
+    address: 'Jalan Raya Pakan Kamis No. KM 5 No. 9, Nagari Gadut, Kecamatan Tilatang Kamang, Kabupaten Agam, Sumatera Barat 26152',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://www.google.com/maps/search/?api=1&query=Rumah+Pakankamih+Agam',
+    tags: ['akomodasi', 'villa', 'keluarga', 'grup'],
+    ratingAvg: 4.5,
+    isFeatured: false,
+    viewCount: 940,
+    imageUrl: PLACEHOLDER_IMAGES.villa2,
+    facilitySlugs: ['ramah-keluarga'],
+  },
+  {
+    slug: 'kamang-resort-convention',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: 'Kamang Resort & Convention',
+    categorySlug: 'resor-eco-lodge',
+    districtSlug: 'kamang-magek',
+    summary: 'Resort dan ruang kegiatan kelompok di Nagari Kamang Mudiak dengan Rawang Resto & Cafe.',
+    description:
+      'Resort di Nagari Kamang Mudiak yang menyediakan akomodasi villa, ruang kegiatan kelompok, serta Rawang Resto & Cafe. Listing mencantumkan jam operasional 08.00–23.00; tarif perlu dikonfirmasi langsung.',
+    address: 'Jalan Raya Pauah–Bukittinggi, Nagari Kamang Mudiak, Kecamatan Kamang Magek, Kabupaten Agam, Sumatera Barat 26152',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Listing mencantumkan 08.00–23.00',
+    contactWebsite: 'https://www.google.com/maps/search/?api=1&query=Kamang+Resort+Convention+Agam',
+    tags: ['akomodasi', 'resort', 'villa', 'grup', 'restoran'],
+    ratingAvg: 4.6,
+    isFeatured: false,
+    viewCount: 1580,
+    imageUrl: PLACEHOLDER_IMAGES.villa1,
+    facilitySlugs: ['restoran-kafe', 'ramah-keluarga'],
+  },
+  {
+    slug: 'hotel-dmountsky-banuhampu',
+    itemType: TourismItemType.ACCOMMODATION,
+    title: 'Hotel Dmountsky',
+    categorySlug: 'resor-eco-lodge',
+    districtSlug: 'banuhampu',
+    summary: 'Hotel di Kecamatan Banuhampu sebagai basis perjalanan menuju wilayah Agam dan sekitarnya.',
+    description:
+      'Hotel yang berlokasi di Jalan Raya Kapas Panji, Nagari Taluak Ampek Suku, Kecamatan Banuhampu. Dapat menjadi pilihan penginapan untuk menjelajahi kawasan Agam. Tarif kamar perlu dikonfirmasi langsung.',
+    address: 'Jalan Raya Kapas Panji No. 1, Nagari Taluak Ampek Suku, Kecamatan Banuhampu, Kabupaten Agam, Sumatera Barat 26181',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://www.google.com/maps/search/?api=1&query=Hotel+Dmountsky+Agam',
+    tags: ['akomodasi', 'hotel', 'banuhampu'],
+    ratingAvg: 4.4,
+    isFeatured: false,
+    viewCount: 1090,
+    imageUrl: PLACEHOLDER_IMAGES.villa2,
+    facilitySlugs: [],
+  },
+
+  // ================= 3 TRANSPORTASI (TRANSPORTATION) =================
+  {
+    slug: 'ultra-trans-lubuk-basung',
+    itemType: TourismItemType.TRANSPORTATION,
+    title: 'Ultra Trans',
+    categorySlug: 'rental-kendaraan',
+    districtSlug: 'lubuk-basung',
+    summary: 'Rental mobil lokal di Lubuk Basung dengan pilihan lepas kunci, pengemudi, dan antar-jemput.',
+    description:
+      'Rental mobil untuk kebutuhan wisata, keluarga, dan perjalanan bisnis di Lubuk Basung dan sekitarnya. Harga publikasi situs mulai Rp250.000/18 jam untuk unit tertentu; konfirmasi langsung diperlukan sebelum transaksi.',
+    address: 'Jalan Diponegoro, Villa Tiara 1, Simpang 3 Lubuk Basung, Kecamatan Lubuk Basung, Kabupaten Agam, Sumatera Barat',
+    priceMin: 250000,
+    priceMax: 250000,
+    priceUnit: '18 jam (mulai)',
+    operatingHours: 'Layanan 24/7 menurut situs',
+    contactWebsite: 'https://ultratrans.id/',
+    tags: ['transportasi', 'rental', 'mobil', 'keluarga', 'lubuk-basung'],
+    ratingAvg: 4.7,
+    isFeatured: false,
+    viewCount: 1620,
+    imageUrl: PLACEHOLDER_IMAGES.car,
+    facilitySlugs: [],
+    transportationDetail: {
+      vehicleType: 'Mobil penumpang (lepas kunci / dengan pengemudi)',
+      routeInfo: 'Lubuk Basung dan wilayah sekitar Kabupaten Agam',
+      scheduleInfo: 'Layanan 24/7 menurut situs resmi',
+    },
+  },
+  {
+    slug: 'molly-rent-car-agam',
+    itemType: TourismItemType.TRANSPORTATION,
+    title: 'Molly Rent Car',
+    categorySlug: 'rental-kendaraan',
+    districtSlug: 'tanjung-raya',
+    summary: 'Penyedia rental mobil wisata yang melayani Lubuk Basung, Maninjau, Matur, IV Koto, dan Banuhampu.',
+    description:
+      'Penyedia rental mobil untuk perjalanan wisata dan antar-jemput lintas kecamatan di Kabupaten Agam. Armada mencakup Avanza, Xenia, Innova, Fortuner, hingga Elf. Alamat kantor fisik belum tercantum; harga publikasi mulai Rp182.000/hari.',
+    address: 'Melayani wilayah Lubuk Basung, Maninjau, Matur, IV Koto, dan Banuhampu, Kabupaten Agam, Sumatera Barat',
+    priceMin: 182000,
+    priceMax: 182000,
+    priceUnit: 'hari (mulai)',
+    operatingHours: '24 jam menurut situs',
+    contactWebsite: 'https://mollyrentcar.com/rental-mobil/agam/',
+    tags: ['transportasi', 'rental', 'mobil', 'grup', 'hemat'],
+    ratingAvg: 4.6,
+    isFeatured: false,
+    viewCount: 1410,
+    imageUrl: PLACEHOLDER_IMAGES.car,
+    facilitySlugs: [],
+    transportationDetail: {
+      vehicleType: 'Avanza, Xenia, Innova, Fortuner, Elf',
+      routeInfo: 'Lubuk Basung, Maninjau, Matur, IV Koto, Banuhampu, dan wilayah Agam lainnya',
+      scheduleInfo: 'Layanan 24 jam menurut situs',
+    },
+  },
+  {
+    slug: 'travel-bukittinggi-maninjau-lubuk-basung',
+    itemType: TourismItemType.TRANSPORTATION,
+    title: 'Jasa Travel Bukittinggi–Maninjau–Lubuk Basung',
+    categorySlug: 'angkutan-wisata-resmi',
+    districtSlug: 'banuhampu',
+    summary: 'Layanan travel penumpang rute Bukittinggi, Maninjau, dan Lubuk Basung dari kawasan Padang Lua.',
+    description:
+      'Layanan travel antarwilayah yang mencantumkan rute Bukittinggi, Maninjau, dan Lubuk Basung dengan lokasi tercatat di Nagari Padang Lua, Kecamatan Banuhampu. Tarif dan jadwal keberangkatan memerlukan konfirmasi langsung.',
+    address: 'Jalan Sentral, Jalan Padang Lua–Maninjau, Nagari Padang Lua, Kecamatan Banuhampu, Kabupaten Agam, Sumatera Barat 26181',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Konfirmasi langsung diperlukan',
+    contactWebsite: 'https://www.semuabis.com/jasa-travel-bukittinggi-maninjau-lubuk-0852-6403-8001',
+    tags: ['transportasi', 'travel', 'rute', 'maninjau'],
+    ratingAvg: 4.5,
+    isFeatured: false,
+    viewCount: 1180,
+    imageUrl: PLACEHOLDER_IMAGES.bus,
+    facilitySlugs: [],
+    transportationDetail: {
+      vehicleType: 'Kendaraan travel penumpang',
+      routeInfo: 'Bukittinggi – Maninjau – Lubuk Basung',
+      scheduleInfo: 'Konfirmasi langsung diperlukan',
+    },
+  },
+
+  // ================= 4 POKDARWIS / KOMUNITAS WISATA (TOUR_GUIDE) =================
+  {
+    slug: 'pokdarwis-manih-sarumpun',
+    itemType: TourismItemType.TOUR_GUIDE,
+    title: 'Pokdarwis Manih Sarumpun',
+    categorySlug: 'pemandu-alam-budaya',
+    districtSlug: 'matur',
+    summary: 'Kelompok Sadar Wisata penggerak pengembangan potensi wisata di Nagari Lawang, Kecamatan Matur.',
+    description:
+      'Kelompok sadar wisata yang terlibat dalam pengelolaan dan pengembangan potensi wisata Nagari Lawang (disebut dalam pembinaan Pokdarwis & UMKM 2023). Catatan: Pokdarwis adalah organisasi pengelola wisata nagari, bukan otomatis jasa pemandu komersial berbayar.',
+    address: 'Nagari Lawang, Kecamatan Matur, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://www.nagarilawang.id/artikel/2023/08/02/pembinaan-kelompok-sadar-wisata-dan-pelaku-umkm',
+    tags: ['pokdarwis', 'komunitas', 'wisata-nagari', 'matur'],
+    ratingAvg: 4.6,
+    isFeatured: false,
+    viewCount: 890,
+    imageUrl: PLACEHOLDER_IMAGES.guide,
+    facilitySlugs: [],
+    tourGuideDetail: {
+      languages: ['Bahasa Indonesia', 'Bahasa Minang'],
+      experienceYears: 0,
+      serviceArea: 'Nagari Lawang, Kecamatan Matur',
+    },
+  },
+  {
+    slug: 'pokdarwis-nagari-koto-kaciak',
+    itemType: TourismItemType.TOUR_GUIDE,
+    title: 'Pokdarwis Nagari Koto Kaciak',
+    categorySlug: 'pemandu-alam-budaya',
+    districtSlug: 'tanjung-raya',
+    summary: 'Kelompok Sadar Wisata pengembang wisata alam, budaya, dan sejarah di Nagari Koto Kaciak.',
+    description:
+      'Kelompok masyarakat yang berperan dalam pengembangan pariwisata alam, budaya, dan sejarah Nagari Koto Kaciak (objek penelitian akademik 2024). Catatan: bukan otomatis penyedia jasa guide komersial dengan tarif tetap.',
+    address: 'Nagari Koto Kaciak, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://ecosemica.net/index.php/HUMANITIS/article/view/595',
+    tags: ['pokdarwis', 'komunitas', 'budaya', 'alam', 'sejarah'],
+    ratingAvg: 4.5,
+    isFeatured: false,
+    viewCount: 740,
+    imageUrl: PLACEHOLDER_IMAGES.guide,
+    facilitySlugs: [],
+    tourGuideDetail: {
+      languages: ['Bahasa Indonesia', 'Bahasa Minang'],
+      experienceYears: 0,
+      serviceArea: 'Nagari Koto Kaciak, Kecamatan Tanjung Raya',
+    },
+  },
+  {
+    slug: 'pokdarwis-nagari-duo-koto',
+    itemType: TourismItemType.TOUR_GUIDE,
+    title: 'Pokdarwis Nagari Duo Koto',
+    categorySlug: 'pemandu-alam-budaya',
+    districtSlug: 'tanjung-raya',
+    summary: 'Kelompok Sadar Wisata binaan Pemerintah Nagari Duo Koto untuk promosi dan pelayanan wisata.',
+    description:
+      'Kelompok sadar wisata yang mendapat pembinaan Pemerintah Nagari Duo Koto (Agustus 2025) dalam pengelolaan destinasi, promosi, dan pelayanan wisatawan. Ketersediaan jasa guide komersial perlu dikonfirmasi langsung.',
+    address: 'Nagari Duo Koto, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://kampungkb.kemendukbangga.go.id/kampung/18349/intervensi/2607980/pembinaan-kelompok-sadar-wisata-pokdarwis',
+    tags: ['pokdarwis', 'komunitas', 'wisata-nagari', 'danau'],
+    ratingAvg: 4.6,
+    isFeatured: false,
+    viewCount: 710,
+    imageUrl: PLACEHOLDER_IMAGES.guide,
+    facilitySlugs: [],
+    tourGuideDetail: {
+      languages: ['Bahasa Indonesia', 'Bahasa Minang'],
+      experienceYears: 0,
+      serviceArea: 'Nagari Duo Koto, Kecamatan Tanjung Raya',
+    },
+  },
+  {
+    slug: 'pokdarwis-pesona-pagadih',
+    itemType: TourismItemType.TOUR_GUIDE,
+    title: 'Pokdarwis Pesona Pagadih',
+    categorySlug: 'pemandu-alam-budaya',
+    districtSlug: 'palupuh',
+    summary: 'Kelompok Sadar Wisata penggerak wisata lokal dan homestay di Nagari Pagadih, Kecamatan Palupuh.',
+    description:
+      'Kelompok sadar wisata yang tercatat dalam dokumentasi akademik mengenai pengembangan masyarakat Nagari Pagadih serta pengelolaan homestay lokal. Ketersediaan layanan guide berbayar perlu dikonfirmasi langsung.',
+    address: 'Jorong III Kampuang Pagadih Mudiak, Nagari Pagadih, Kecamatan Palupuh, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    contactWebsite: 'https://repo.uinbukittinggi.ac.id/1000/1/NAGARI%20DAN%20PENGEMBANGAN%20MASYARAKAT%20MUSLIM%20DI%20SUMATERA%20BARAT%20%281%29.pdf',
+    tags: ['pokdarwis', 'komunitas', 'homestay', 'palupuh'],
+    ratingAvg: 4.5,
+    isFeatured: false,
+    viewCount: 680,
+    imageUrl: PLACEHOLDER_IMAGES.heritage,
+    facilitySlugs: [],
+    tourGuideDetail: {
+      languages: ['Bahasa Indonesia', 'Bahasa Minang'],
+      experienceYears: 0,
+      serviceArea: 'Nagari Pagadih, Kecamatan Palupuh',
+    },
+  },
+
+  // ================= 5 EVENT & FESTIVAL (EVENT) =================
+  {
+    slug: 'festival-rakik-hias-sungai-tampang',
+    itemType: TourismItemType.EVENT,
+    title: 'Festival Rakik Hias Sungai Tampang',
+    categorySlug: 'festival-budaya-olahraga',
+    districtSlug: 'tanjung-raya',
+    summary: 'Festival rakit hias masyarakat Sungai Tampang di tepian Danau Maninjau (edisi terbaru diberitakan 4 April 2025).',
+    description:
+      'Festival rakit hias yang diselenggarakan masyarakat Sungai Tampang, Nagari Tanjung Sani, untuk menarik wisatawan ke Danau Maninjau dengan menampilkan kreativitas rakit hias tradisional. Edisi yang dirujuk berlangsung 4 April 2025.',
+    address: 'Sungai Tampang, Nagari Tanjung Sani, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Edisi terbaru diberitakan 4 April 2025',
+    contactWebsite: 'https://sumbar.antaranews.com/berita/670497/sungai-tampang-agam-gelar-festival-rakik-hias-tarik-wisatawan',
+    tags: ['event', 'festival', 'budaya', 'danau', 'rakit-hias'],
+    ratingAvg: 4.8,
+    isFeatured: true,
+    viewCount: 4210,
+    imageUrl: PLACEHOLDER_IMAGES.lakeBoat,
+    facilitySlugs: ['spot-foto'],
     eventDetail: {
-      startDate: new Date('2027-04-09T01:00:00Z'),
-      endDate: new Date('2027-04-11T11:00:00Z'),
-      organizer: 'Disparpora Kabupaten Agam & Komunitas Paralayang Sumbar',
-      ticketInfo: 'Tiket masuk kawasan wisata berlaku untuk seluruh rangkaian acara.',
+      startDate: new Date('2025-04-04T02:00:00Z'),
+      endDate: new Date('2025-04-04T11:00:00Z'),
+      organizer: 'Masyarakat Sungai Tampang, Nagari Tanjung Sani',
+      ticketInfo: 'Catatan edisi 4 April 2025; jadwal tahun berikutnya perlu dikonfirmasi.',
+    },
+  },
+  {
+    slug: 'festival-urang-minang-baralek-gadang',
+    itemType: TourismItemType.EVENT,
+    title: 'Festival Urang Minang Baralek Gadang',
+    categorySlug: 'festival-budaya-olahraga',
+    districtSlug: 'lubuk-basung',
+    summary: 'Festival budaya Minangkabau dan UMKM lokal yang diselenggarakan Pemkab Agam di GOR Rang Agam (1–3 Agustus 2024).',
+    description:
+      'Festival budaya yang diselenggarakan Pemerintah Kabupaten Agam untuk melestarikan budaya Minangkabau sekaligus memberi ruang ekonomi bagi UMKM lokal. Edisi rujukan berlangsung 1–3 Agustus 2024.',
+    address: 'GOR Rang Agam, Lubuk Basung, Kecamatan Lubuk Basung, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Edisi rujukan 1–3 Agustus 2024',
+    contactWebsite: 'https://www.antaranews.com/berita/4234967/pemkab-agam-adakan-festival-baralek-gadang-upaya-lestarikan-budaya',
+    tags: ['event', 'festival', 'budaya', 'umkm', 'lubuk-basung'],
+    ratingAvg: 4.7,
+    isFeatured: false,
+    viewCount: 3180,
+    imageUrl: PLACEHOLDER_IMAGES.festival,
+    facilitySlugs: ['ramah-keluarga'],
+    eventDetail: {
+      startDate: new Date('2024-08-01T02:00:00Z'),
+      endDate: new Date('2024-08-03T15:00:00Z'),
+      organizer: 'Pemerintah Kabupaten Agam',
+      ticketInfo: 'Catatan edisi 2024; jadwal pelaksanaan terbaru perlu dikonfirmasi.',
+    },
+  },
+  {
+    slug: 'festival-pesona-danau-maninjau-2018',
+    itemType: TourismItemType.EVENT,
+    title: 'Festival Pesona Danau Maninjau (Arsip 2018)',
+    categorySlug: 'festival-budaya-olahraga',
+    districtSlug: 'tanjung-raya',
+    summary: 'Arsip event promosi Danau Maninjau berisi lomba tambua tansa, pupuik batang padi, dan perahu naga (15–16 Des 2018).',
+    description:
+      'Event promosi kawasan Danau Maninjau dengan rangkaian lomba budaya dan olahraga air seperti tambua tansa, pupuik batang padi, serta dayung/perahu naga. Merupakan catatan historis edisi 15–16 Desember 2018.',
+    address: 'Objek Wisata Muko-Muko, Nagari Koto Malintang, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Arsip edisi 15–16 Desember 2018',
+    contactWebsite: 'https://mail.agamkab.go.id/Agamkab/detailpengumuman/59/festival-pesona-danau-maninjau-kabupaten-agam-tahun-2018.html',
+    tags: ['event', 'arsip', 'budaya', 'danau', 'olahraga-air'],
+    ratingAvg: 4.6,
+    isFeatured: false,
+    viewCount: 2150,
+    imageUrl: PLACEHOLDER_IMAGES.festival,
+    facilitySlugs: [],
+    eventDetail: {
+      startDate: new Date('2018-12-15T02:00:00Z'),
+      endDate: new Date('2018-12-16T10:00:00Z'),
+      organizer: 'Pemerintah Kabupaten Agam',
+      ticketInfo: 'Catatan historis; belum terkonfirmasi sebagai agenda tahunan aktif.',
+    },
+  },
+  {
+    slug: 'festival-danau-maninjau-2015',
+    itemType: TourismItemType.EVENT,
+    title: 'Festival Danau Maninjau (Arsip 2015)',
+    categorySlug: 'festival-budaya-olahraga',
+    districtSlug: 'tanjung-raya',
+    summary: 'Arsip festival promosi Danau Maninjau dengan paralayang, silat tradisional, tambua tansa, dan pameran kuliner.',
+    description:
+      'Festival historis untuk mempromosikan wisata Danau Maninjau dan meningkatkan perekonomian masyarakat dengan kegiatan paralayang, silat tradisional, tambua tansa, dan pameran kuliner (edisi 6–11 Juni 2015).',
+    address: 'Kawasan Muko-Muko, Nagari Koto Malintang, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Arsip edisi 6–11 Juni 2015',
+    contactWebsite: 'https://sumbar.antaranews.com/berita/146786/disbudpar-festival-danau-maninjau-dongkrak-ekonomi-masyarakat',
+    tags: ['event', 'arsip', 'budaya', 'paralayang', 'kuliner'],
+    ratingAvg: 4.6,
+    isFeatured: false,
+    viewCount: 1840,
+    imageUrl: PLACEHOLDER_IMAGES.coast,
+    facilitySlugs: [],
+    eventDetail: {
+      startDate: new Date('2015-06-06T02:00:00Z'),
+      endDate: new Date('2015-06-11T10:00:00Z'),
+      organizer: 'Disbudpar Kabupaten Agam',
+      ticketInfo: 'Catatan historis edisi 2015.',
+    },
+  },
+  {
+    slug: 'pesta-danau-maninjau-2004',
+    itemType: TourismItemType.EVENT,
+    title: 'Pesta Danau Maninjau / Festival Seni dan Budaya (Arsip 2004–2005)',
+    categorySlug: 'festival-budaya-olahraga',
+    districtSlug: 'tanjung-raya',
+    summary: 'Arsip kegiatan seni dan budaya tradisional (tari, randai, musik, layang-layang, paralayang) di kawasan Muko-Muko.',
+    description:
+      'Catatan historis kegiatan budaya menyambut tahun baru di Muko-Muko (26 Desember 2004 – 1 Januari 2005) mencakup tari, musik, randai, layang-layang, dan paralayang.',
+    address: 'Muko-Muko, Nagari Koto Malintang, Kecamatan Tanjung Raya, Kabupaten Agam, Sumatera Barat',
+    priceMin: 0,
+    priceMax: 0,
+    priceUnit: 'belum dikonfirmasi',
+    operatingHours: 'Arsip edisi 26 Des 2004 – 1 Jan 2005',
+    contactWebsite: 'https://www.agamkab.go.id/content/detail_berita_agam/festival-seni-dan-budaya-pesta-danau-maninjau',
+    tags: ['event', 'arsip', 'budaya', 'seni', 'danau'],
+    ratingAvg: 4.5,
+    isFeatured: false,
+    viewCount: 1290,
+    imageUrl: PLACEHOLDER_IMAGES.heritage,
+    facilitySlugs: [],
+    eventDetail: {
+      startDate: new Date('2004-12-26T02:00:00Z'),
+      endDate: new Date('2005-01-01T15:00:00Z'),
+      organizer: 'Pemerintah Kabupaten Agam',
+      ticketInfo: 'Catatan historis edisi 2004–2005.',
     },
   },
 ];
 
 async function main() {
-  console.log('Memulai seeding database Eksplora (Kabupaten Agam, Sumatera Barat)...');
+  console.log('Memulai seeding ulang database Eksplora (Kabupaten Agam - dataset terverifikasi)...');
 
   // 1. Roles & Permissions (FR-06)
   const rolesData = [
@@ -835,14 +1092,18 @@ async function main() {
     }
   }
 
-  // 3. Districts (6 Kecamatan Kabupaten Agam)
+  // 3. Districts (10 Kecamatan di Kabupaten Agam dari dataset terverifikasi)
   const districtsData = [
-    { slug: 'matur', name: 'Kec. Matur', description: 'Dataran tinggi Puncak Lawang dan gerbang atas Danau Maninjau.' },
-    { slug: 'tanjung-raya', name: 'Kec. Tanjung Raya', description: 'Kawasan kaldera Danau Maninjau dan rute Kelok 44.' },
-    { slug: 'iv-koto', name: 'Kec. IV Koto', description: 'Lembah Ngarai Sianok, Tabiang Takuruang, dan Nagari Koto Gadang.' },
-    { slug: 'banuhampu', name: 'Kec. Banuhampu', description: 'Lereng Gunung Singgalang dengan Puncak Kabun dan Sajuta Janjang.' },
+    { slug: 'matur', name: 'Kec. Matur', description: 'Dataran tinggi Puncak Lawang, Lawang Park, dan jalur Kelok 44.' },
+    { slug: 'tanjung-raya', name: 'Kec. Tanjung Raya', description: 'Kawasan Danau Maninjau, Taman Muko-Muko, dan sentra kuliner rinuak.' },
+    { slug: 'iv-koto', name: 'Kec. IV Koto', description: 'Lembah Ngarai Sianok (sisi Agam), Tabiang Takuruang, dan Koto Gadang.' },
+    { slug: 'banuhampu', name: 'Kec. Banuhampu', description: 'Lereng Gunung Singgalang dengan Sajuta Janjang dan Padang Lua.' },
     { slug: 'kamang-magek', name: 'Kec. Kamang Magek', description: 'Kawasan geowisata karst Danau Tarusan Kamang.' },
-    { slug: 'malalak', name: 'Kec. Malalak', description: 'Hutan tropis asri dan lokasi Air Terjun Langkuik Tinggi.' },
+    { slug: 'malalak', name: 'Kec. Malalak', description: 'Kawasan hutan asri dan Air Terjun Langkuik Tinggi.' },
+    { slug: 'lubuk-basung', name: 'Kec. Lubuk Basung', description: 'Ibu kota Kabupaten Agam, lokasi GOR Rang Agam dan akomodasi kota.' },
+    { slug: 'candung', name: 'Kec. Candung', description: 'Kawasan kaki Gunung Marapi dengan homestay nagari.' },
+    { slug: 'tilatang-kamang', name: 'Kec. Tilatang Kamang', description: 'Kawasan Gadut dengan akomodasi villa keluarga dan rombongan.' },
+    { slug: 'palupuh', name: 'Kec. Palupuh', description: 'Kawasan Nagari Pagadih dan pengembangan wisata berbasis masyarakat.' },
   ];
 
   const districtMap = new Map<string, string>();
@@ -861,13 +1122,13 @@ async function main() {
     { slug: 'wisata-danau-air', name: 'Danau & Air Terjun', itemType: TourismItemType.DESTINATION, icon: 'waves' },
     { slug: 'wisata-lembah-ngarai', name: 'Lembah & Ngarai', itemType: TourismItemType.DESTINATION, icon: 'compass' },
     { slug: 'kuliner-minang-agam', name: 'Kuliner Tradisional Agam', itemType: TourismItemType.CULINARY, icon: 'utensils' },
-    { slug: 'kopi-kudapan-lokal', name: 'Kopi & Kudapan Lokal', itemType: TourismItemType.CULINARY, icon: 'coffee' },
-    { slug: 'resor-eco-lodge', name: 'Resor & Eco-Lodge', itemType: TourismItemType.ACCOMMODATION, icon: 'hotel' },
-    { slug: 'homestay-nagari', name: 'Homestay Nagari', itemType: TourismItemType.ACCOMMODATION, icon: 'home' },
-    { slug: 'angkutan-wisata-resmi', name: 'Angkutan Wisata Resmi', itemType: TourismItemType.TRANSPORTATION, icon: 'bus' },
+    { slug: 'kopi-kudapan-lokal', name: 'Produk Kuliner & Kudapan', itemType: TourismItemType.CULINARY, icon: 'coffee' },
+    { slug: 'resor-eco-lodge', name: 'Resor, Hotel & Cottage', itemType: TourismItemType.ACCOMMODATION, icon: 'hotel' },
+    { slug: 'homestay-nagari', name: 'Homestay & Villa Nagari', itemType: TourismItemType.ACCOMMODATION, icon: 'home' },
+    { slug: 'angkutan-wisata-resmi', name: 'Travel & Angkutan Wisata', itemType: TourismItemType.TRANSPORTATION, icon: 'bus' },
     { slug: 'rental-kendaraan', name: 'Rental Kendaraan', itemType: TourismItemType.TRANSPORTATION, icon: 'car' },
-    { slug: 'pemandu-alam-budaya', name: 'Pemandu Alam & Budaya', itemType: TourismItemType.TOUR_GUIDE, icon: 'user-check' },
-    { slug: 'festival-budaya-olahraga', name: 'Festival Budaya & Olahraga', itemType: TourismItemType.EVENT, icon: 'calendar' },
+    { slug: 'pemandu-alam-budaya', name: 'Pokdarwis & Komunitas Wisata', itemType: TourismItemType.TOUR_GUIDE, icon: 'user-check' },
+    { slug: 'festival-budaya-olahraga', name: 'Festival Budaya & Wisata', itemType: TourismItemType.EVENT, icon: 'calendar' },
   ];
 
   const categoryMap = new Map<string, string>();
@@ -902,7 +1163,16 @@ async function main() {
     facilityMap.set(f.slug, record.id);
   }
 
-  // 6. Tourism Items (22 record: 10 destinasi Agam + 5 domain pelengkap FR-01)
+  // 6. Hapus entri lama yang tidak ada di dataset terbaru (mis. Puncak Kabun & data dummy lama)
+  const seedSlugs = SEED_ITEMS.map((item) => item.slug);
+  const removed = await prisma.tourismItem.deleteMany({
+    where: { slug: { notIn: seedSlugs } },
+  });
+  if (removed.count > 0) {
+    console.log(`Membersihkan ${removed.count} entri lama di luar dataset terverifikasi.`);
+  }
+
+  // 7. Upsert 36 Tourism Items terverifikasi
   const seededItemIds: string[] = [];
   for (const item of SEED_ITEMS) {
     const categoryId = categoryMap.get(item.categorySlug)!;
@@ -918,13 +1188,14 @@ async function main() {
         categoryId,
         districtId,
         address: item.address,
-        latitude: item.latitude,
-        longitude: item.longitude,
+        latitude: item.latitude ?? null,
+        longitude: item.longitude ?? null,
         priceMin: item.priceMin,
         priceMax: item.priceMax,
         priceUnit: item.priceUnit,
-        operatingHours: item.operatingHours,
-        contactPhone: item.contactPhone,
+        operatingHours: item.operatingHours ?? null,
+        contactPhone: item.contactPhone ?? null,
+        contactWebsite: item.contactWebsite ?? null,
         tags: item.tags,
         ratingAvg: item.ratingAvg,
         status: TourismItemStatus.PUBLISHED,
@@ -941,13 +1212,14 @@ async function main() {
         categoryId,
         districtId,
         address: item.address,
-        latitude: item.latitude,
-        longitude: item.longitude,
+        latitude: item.latitude ?? null,
+        longitude: item.longitude ?? null,
         priceMin: item.priceMin,
         priceMax: item.priceMax,
         priceUnit: item.priceUnit,
-        operatingHours: item.operatingHours,
-        contactPhone: item.contactPhone,
+        operatingHours: item.operatingHours ?? null,
+        contactPhone: item.contactPhone ?? null,
+        contactWebsite: item.contactWebsite ?? null,
         tags: item.tags,
         ratingAvg: item.ratingAvg,
         status: TourismItemStatus.PUBLISHED,
@@ -961,17 +1233,19 @@ async function main() {
 
     seededItemIds.push(record.id);
 
-    // Sync fasilitas
+    // Sync fasilitas (batch createMany agar cepat)
     await prisma.tourismItemFacility.deleteMany({
       where: { tourismItemId: record.id },
     });
-    for (const fSlug of item.facilitySlugs) {
-      const facilityId = facilityMap.get(fSlug);
-      if (facilityId) {
-        await prisma.tourismItemFacility.create({
-          data: { tourismItemId: record.id, facilityId },
-        });
-      }
+    const facilityRows = item.facilitySlugs
+      .map((fSlug) => facilityMap.get(fSlug))
+      .filter((id): id is string => Boolean(id))
+      .map((facilityId) => ({ tourismItemId: record.id, facilityId }));
+    if (facilityRows.length > 0) {
+      await prisma.tourismItemFacility.createMany({
+        data: facilityRows,
+        skipDuplicates: true,
+      });
     }
 
     // Sync cover media (idempotent)
@@ -999,41 +1273,85 @@ async function main() {
     if (item.eventDetail) {
       await prisma.eventDetail.upsert({
         where: { tourismItemId: record.id },
-        update: item.eventDetail,
-        create: { tourismItemId: record.id, ...item.eventDetail },
+        update: {
+          startDate: item.eventDetail.startDate,
+          endDate: item.eventDetail.endDate ?? null,
+          organizer: item.eventDetail.organizer ?? null,
+          ticketInfo: item.eventDetail.ticketInfo ?? null,
+        },
+        create: {
+          tourismItemId: record.id,
+          startDate: item.eventDetail.startDate,
+          endDate: item.eventDetail.endDate ?? null,
+          organizer: item.eventDetail.organizer ?? null,
+          ticketInfo: item.eventDetail.ticketInfo ?? null,
+        },
       });
     }
     if (item.tourGuideDetail) {
       await prisma.tourGuideDetail.upsert({
         where: { tourismItemId: record.id },
-        update: item.tourGuideDetail,
-        create: { tourismItemId: record.id, ...item.tourGuideDetail },
+        update: {
+          languages: item.tourGuideDetail.languages,
+          certificationNo: item.tourGuideDetail.certificationNo ?? null,
+          experienceYears: item.tourGuideDetail.experienceYears,
+          serviceArea: item.tourGuideDetail.serviceArea ?? null,
+        },
+        create: {
+          tourismItemId: record.id,
+          languages: item.tourGuideDetail.languages,
+          certificationNo: item.tourGuideDetail.certificationNo ?? null,
+          experienceYears: item.tourGuideDetail.experienceYears,
+          serviceArea: item.tourGuideDetail.serviceArea ?? null,
+        },
       });
     }
     if (item.transportationDetail) {
       await prisma.transportationDetail.upsert({
         where: { tourismItemId: record.id },
-        update: item.transportationDetail,
-        create: { tourismItemId: record.id, ...item.transportationDetail },
+        update: {
+          vehicleType: item.transportationDetail.vehicleType,
+          routeInfo: item.transportationDetail.routeInfo ?? null,
+          capacity: item.transportationDetail.capacity ?? null,
+          scheduleInfo: item.transportationDetail.scheduleInfo ?? null,
+        },
+        create: {
+          tourismItemId: record.id,
+          vehicleType: item.transportationDetail.vehicleType,
+          routeInfo: item.transportationDetail.routeInfo ?? null,
+          capacity: item.transportationDetail.capacity ?? null,
+          scheduleInfo: item.transportationDetail.scheduleInfo ?? null,
+        },
       });
     }
     if (item.accommodationDetail) {
       await prisma.accommodationDetail.upsert({
         where: { tourismItemId: record.id },
-        update: item.accommodationDetail,
-        create: { tourismItemId: record.id, ...item.accommodationDetail },
+        update: {
+          starRating: item.accommodationDetail.starRating ?? null,
+          checkInTime: item.accommodationDetail.checkInTime ?? null,
+          checkOutTime: item.accommodationDetail.checkOutTime ?? null,
+          roomTypes: item.accommodationDetail.roomTypes ?? undefined,
+        },
+        create: {
+          tourismItemId: record.id,
+          starRating: item.accommodationDetail.starRating ?? null,
+          checkInTime: item.accommodationDetail.checkInTime ?? null,
+          checkOutTime: item.accommodationDetail.checkOutTime ?? null,
+          roomTypes: item.accommodationDetail.roomTypes ?? undefined,
+        },
       });
     }
   }
 
-  // 7. Sample Analytics & AI Log (hanya jika belum ada agar idempotent)
+  // 8. Sample Analytics & AI Log (hanya jika belum ada)
   const existingSearchLogs = await prisma.searchLog.count();
   if (existingSearchLogs === 0) {
     await prisma.searchLog.createMany({
       data: [
-        { queryText: 'puncak lawang', filtersJson: { type: 'DESTINATION' }, resultCount: 2 },
-        { queryText: 'danau maninjau', filtersJson: { district: 'tanjung-raya' }, resultCount: 4 },
-        { queryText: 'itiak lado mudo', filtersJson: { type: 'CULINARY' }, resultCount: 1 },
+        { queryText: 'puncak lawang', filtersJson: { type: 'DESTINATION' }, resultCount: 1 },
+        { queryText: 'danau maninjau', filtersJson: { district: 'tanjung-raya' }, resultCount: 5 },
+        { queryText: 'palai rinuak', filtersJson: { type: 'CULINARY' }, resultCount: 2 },
         { queryText: 'ngarai sianok', filtersJson: { district: 'iv-koto' }, resultCount: 2 },
         { queryText: 'langkuik tinggi', filtersJson: { type: 'DESTINATION' }, resultCount: 1 },
       ],
@@ -1047,14 +1365,13 @@ async function main() {
         sessionId: 'seed-session-agam-01',
         inputPreferences: {
           interests: ['alam', 'danau', 'kuliner'],
-          budgetMax: 100000,
           travelGroup: 'FAMILY',
         },
         candidateItemIds: seededItemIds.slice(0, 5),
         recommendedItems: [
-          { slug: 'puncak-lawang', matchScore: 96, reason: 'Cocok untuk wisata keluarga & panorama Danau Maninjau.' },
-          { slug: 'danau-maninjau', matchScore: 94, reason: 'Akses ramah keluarga dan kuliner lokal rinuak/pensi.' },
-          { slug: 'itiak-lado-mudo-koto-gadang', matchScore: 90, reason: 'Kuliner khas unggulan Kabupaten Agam sesuai anggaran.' },
+          { slug: 'puncak-lawang', matchScore: 96, reason: 'Panorama Danau Maninjau & paralayang di Nagari Lawang.' },
+          { slug: 'danau-maninjau', matchScore: 94, reason: 'Ikon wisata danau vulkanik Kabupaten Agam.' },
+          { slug: 'palai-rinuak-uni-nel', matchScore: 90, reason: 'Kuliner rinuak khas Danau Maninjau.' },
         ],
         providerUsed: 'mock',
         modelName: 'seed-deterministic',
@@ -1067,12 +1384,12 @@ async function main() {
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   const existingDaily = await prisma.analyticsDailySummary.count();
-  if (existingDaily === 0 && seededItemIds.length >= 3) {
+  if (existingDaily === 0 && seededItemIds.length >= 9) {
     await prisma.analyticsDailySummary.createMany({
       data: [
         { date: today, tourismItemId: seededItemIds[0], totalViews: 184, uniqueVisitors: 142, totalSearches: 63, aiRecommendationsCount: 28 },
         { date: today, tourismItemId: seededItemIds[2], totalViews: 215, uniqueVisitors: 171, totalSearches: 79, aiRecommendationsCount: 34 },
-        { date: today, tourismItemId: seededItemIds[9], totalViews: 198, uniqueVisitors: 156, totalSearches: 71, aiRecommendationsCount: 25 },
+        { date: today, tourismItemId: seededItemIds[8], totalViews: 198, uniqueVisitors: 156, totalSearches: 71, aiRecommendationsCount: 25 },
       ],
     });
   }
