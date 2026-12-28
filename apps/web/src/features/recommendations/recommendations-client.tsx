@@ -22,6 +22,17 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   DOMAIN_META_MAP,
   TOURISM_DOMAINS,
@@ -31,7 +42,6 @@ import {
   requestRecommendations,
 } from '@/lib/tourism-api';
 import { siteConfig } from '@/lib/site-config';
-import { cn } from '@/lib/utils';
 
 type TravelGroup = 'SOLO' | 'COUPLE' | 'FAMILY' | 'GROUP';
 
@@ -143,15 +153,6 @@ export function RecommendationsClient() {
     );
   }, [generationCount]);
 
-  const toggleItem = <T extends string>(
-    value: T,
-    setter: React.Dispatch<React.SetStateAction<T[]>>,
-  ) => {
-    setter((prev) =>
-      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value],
-    );
-  };
-
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     void runRecommendation();
@@ -184,78 +185,72 @@ export function RecommendationsClient() {
             <label className="block text-xs font-semibold tracking-wider text-foreground uppercase">
               1. Minat & Gaya Perjalanan
             </label>
-            <div className="flex flex-wrap gap-2">
-              {INTEREST_CHIPS.map((chip) => {
-                const active = interests.includes(chip.id);
-                return (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    onClick={() => toggleItem<string>(chip.id, setInterests)}
-                    aria-pressed={active}
-                    className={cn(
-                      'cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold transition-colors',
-                      active
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
-                    )}
-                  >
-                    {chip.label}
-                  </button>
-                );
-              })}
-            </div>
+            <ToggleGroup
+              type="multiple"
+              value={interests}
+              onValueChange={setInterests}
+              spacing={2}
+              className="flex flex-wrap gap-2"
+            >
+              {INTEREST_CHIPS.map((chip) => (
+                <ToggleGroupItem
+                  key={chip.id}
+                  value={chip.id}
+                  variant="outline"
+                  className="h-auto rounded-full px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                >
+                  {chip.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
           </div>
 
           <div className="space-y-3">
             <label className="block text-xs font-semibold tracking-wider text-foreground uppercase">
               2. Jenis Layanan yang Dicari
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              {TOURISM_DOMAINS.map((domain) => {
-                const active = preferredTypes.includes(domain.type);
-                return (
-                  <button
-                    key={domain.type}
-                    type="button"
-                    onClick={() => toggleItem<TourismItemType>(domain.type, setPreferredTypes)}
-                    aria-pressed={active}
-                    className={cn(
-                      'cursor-pointer rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors',
-                      active
-                        ? 'border border-primary bg-primary/10 text-primary'
-                        : 'border border-border bg-background text-muted-foreground hover:border-primary/40',
-                    )}
-                  >
-                    {domain.label}
-                  </button>
-                );
-              })}
-            </div>
+            <ToggleGroup
+              type="multiple"
+              value={preferredTypes}
+              onValueChange={(value) => setPreferredTypes(value as TourismItemType[])}
+              spacing={2}
+              className="grid w-full grid-cols-2 gap-2"
+            >
+              {TOURISM_DOMAINS.map((domain) => (
+                <ToggleGroupItem
+                  key={domain.type}
+                  value={domain.type}
+                  variant="outline"
+                  className="h-auto w-full justify-start rounded-xl border-border bg-background px-3 py-2.5 text-left text-xs font-semibold whitespace-normal text-muted-foreground hover:border-primary/40 hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
+                >
+                  {domain.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <label
+              <Label
                 htmlFor="ai-district"
                 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-foreground uppercase"
               >
                 <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 Area Kecamatan
-              </label>
-              <select
-                id="ai-district"
-                value={districtSlug}
-                onChange={(e) => setDistrictSlug(e.target.value)}
-                className="h-11 w-full cursor-pointer rounded-xl border border-border bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none"
-              >
-                <option value="all">Semua Kecamatan</option>
-                {(master?.districts ?? []).map((d) => (
-                  <option key={d.slug} value={d.slug}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+              </Label>
+              <Select value={districtSlug} onValueChange={setDistrictSlug}>
+                <SelectTrigger id="ai-district" className="h-11 rounded-xl bg-background px-3 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Kecamatan</SelectItem>
+                  {(master?.districts ?? []).map((d) => (
+                    <SelectItem key={d.slug} value={d.slug}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">
@@ -263,24 +258,26 @@ export function RecommendationsClient() {
                 <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 Profil Rombongan
               </span>
-              <div className="grid grid-cols-2 gap-1.5">
+              <ToggleGroup
+                type="single"
+                value={travelGroup}
+                onValueChange={(value) => {
+                  if (value) setTravelGroup(value as TravelGroup);
+                }}
+                spacing={2}
+                className="grid w-full grid-cols-2 gap-1.5"
+              >
                 {GROUP_OPTIONS.map((group) => (
-                  <button
+                  <ToggleGroupItem
                     key={group.value}
-                    type="button"
-                    onClick={() => setTravelGroup(group.value)}
-                    aria-pressed={travelGroup === group.value}
-                    className={cn(
-                      'cursor-pointer rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors',
-                      travelGroup === group.value
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border border-border bg-background text-muted-foreground hover:text-foreground',
-                    )}
+                    value={group.value}
+                    variant="outline"
+                    className="h-auto w-full rounded-xl px-2.5 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
                   >
                     {group.label}
-                  </button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </div>
           </div>
 
@@ -295,15 +292,15 @@ export function RecommendationsClient() {
               </label>
               <span className="text-primary">{formatIdr(budgetMax)}</span>
             </div>
-            <input
+            <Slider
               id="ai-budget"
-              type="range"
+              aria-label="Anggaran maksimal per aktivitas"
               min={25000}
               max={600000}
               step={25000}
-              value={budgetMax}
-              onChange={(e) => setBudgetMax(Number(e.target.value))}
-              className="w-full accent-[#123d32]"
+              value={[budgetMax]}
+              onValueChange={(values) => setBudgetMax(values[0] ?? budgetMax)}
+              className="py-1"
             />
             <div className="flex justify-between text-[11px] text-muted-foreground">
               <span>Rp25 rb</span>
@@ -316,43 +313,40 @@ export function RecommendationsClient() {
             <span className="block text-xs font-semibold tracking-wider text-foreground uppercase">
               Fasilitas Prioritas
             </span>
-            <div className="flex flex-wrap gap-1.5">
-              {(master?.facilities ?? []).slice(0, 6).map((facility) => {
-                const active = requiredFacilities.includes(facility.slug);
-                return (
-                  <button
-                    key={facility.slug}
-                    type="button"
-                    onClick={() => toggleItem<string>(facility.slug, setRequiredFacilities)}
-                    aria-pressed={active}
-                    className={cn(
-                      'cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-                      active
-                        ? 'bg-secondary text-white'
-                        : 'border border-border bg-background text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {facility.name}
-                  </button>
-                );
-              })}
-            </div>
+            <ToggleGroup
+              type="multiple"
+              value={requiredFacilities}
+              onValueChange={setRequiredFacilities}
+              spacing={2}
+              className="flex flex-wrap gap-1.5"
+            >
+              {(master?.facilities ?? []).slice(0, 6).map((facility) => (
+                <ToggleGroupItem
+                  key={facility.slug}
+                  value={facility.slug}
+                  variant="outline"
+                  className="h-auto rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=on]:border-transparent data-[state=on]:bg-secondary data-[state=on]:text-white"
+                >
+                  {facility.name}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
           </div>
 
           <div className="space-y-2">
-            <label
+            <Label
               htmlFor="ai-notes"
               className="block text-xs font-semibold tracking-wider text-foreground uppercase"
             >
               Catatan Tambahan (Opsional)
-            </label>
-            <textarea
+            </Label>
+            <Textarea
               id="ai-notes"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Contoh: ingin suasana tenang di pagi hari dan tempat makan ramah anak..."
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="rounded-xl"
             />
           </div>
 

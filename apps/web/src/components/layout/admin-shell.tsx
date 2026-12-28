@@ -34,9 +34,9 @@ export function AdminShell({
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex h-dvh overflow-hidden bg-background text-foreground">
       {/* Sidebar Desktop */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface lg:flex">
+      <aside className="hidden h-full w-64 shrink-0 flex-col border-r border-border bg-surface lg:flex">
         <div className="flex h-18 items-center gap-2.5 border-b border-border px-6">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Compass className="h-5 w-5" aria-hidden="true" />
@@ -49,7 +49,7 @@ export function AdminShell({
           </div>
         </div>
 
-        <nav aria-label="Navigasi Admin" className="flex-1 space-y-1 p-4">
+        <nav aria-label="Navigasi Admin" className="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -97,8 +97,8 @@ export function AdminShell({
       </aside>
 
       {/* Main Panel */}
-      <div className="flex flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-surface px-4 py-4 sm:px-8">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border bg-surface px-4 py-4 sm:px-8">
           <div>
             <h1 className="font-editorial text-2xl font-semibold text-foreground">{title}</h1>
             <p className="text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
@@ -111,7 +111,7 @@ export function AdminShell({
         {/* Mobile Admin Nav */}
         <nav
           aria-label="Navigasi Admin Mobile"
-          className="flex gap-2 overflow-x-auto border-b border-border bg-surface px-4 py-2.5 lg:hidden"
+          className="flex shrink-0 gap-2 overflow-x-auto border-b border-border bg-surface px-4 py-2.5 lg:hidden"
         >
           {ADMIN_NAV.map((item) => {
             const active = pathname === item.href;
@@ -132,7 +132,7 @@ export function AdminShell({
           })}
         </nav>
 
-        <main className="flex-1 p-4 sm:p-8">{children}</main>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-8">{children}</main>
       </div>
     </div>
   );

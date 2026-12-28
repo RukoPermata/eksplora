@@ -3,6 +3,15 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { LayoutGrid, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { TOURISM_DOMAINS } from '@/lib/tourism-api';
 
 export function HeroSearchBar() {
@@ -27,40 +36,44 @@ export function HeroSearchBar() {
     >
       <label className="flex items-center gap-2.5 px-4 py-2 md:col-span-6">
         <Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-        <input
+        <Input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari destinasi, kuliner, atau penginapan…"
           aria-label="Cari destinasi wisata"
-          className="w-full border-0 bg-transparent p-0 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-auto w-full border-0 bg-transparent p-0 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-primary"
         />
       </label>
 
-      <label className="flex items-center gap-2.5 border-border px-4 py-2 md:col-span-3 md:border-l">
+      <div className="flex items-center gap-2.5 border-border px-4 py-2 md:col-span-3 md:border-l">
         <LayoutGrid className="h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
-        <select
-          value={selectedType}
-          onChange={(e) => setSelectedType(e.target.value)}
-          aria-label="Filter kategori"
-          className="w-full cursor-pointer border-0 bg-transparent p-0 text-base text-foreground focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <option value="ALL">Semua Kategori</option>
-          {TOURISM_DOMAINS.map((domain) => (
-            <option key={domain.type} value={domain.type}>
-              {domain.label}
-            </option>
-          ))}
-        </select>
-      </label>
+        <Select value={selectedType} onValueChange={setSelectedType}>
+          <SelectTrigger
+            aria-label="Filter kategori"
+            className="h-auto w-full border-0 bg-transparent px-0 py-0 text-base text-foreground shadow-none focus-visible:border-transparent focus-visible:ring-primary [&_svg]:text-foreground"
+          >
+            <SelectValue placeholder="Semua Kategori" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Semua Kategori</SelectItem>
+            {TOURISM_DOMAINS.map((domain) => (
+              <SelectItem key={domain.type} value={domain.type}>
+                {domain.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       <div className="flex justify-end md:col-span-3">
-        <button
+        <Button
           type="submit"
-          className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--highlight)] px-6 text-sm font-bold text-foreground transition-colors duration-150 hover:bg-[var(--highlight-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          variant="highlight"
+          className="h-12 w-full rounded-full px-6 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Cari
-        </button>
+        </Button>
       </div>
     </form>
   );

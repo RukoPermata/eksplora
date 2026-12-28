@@ -5,6 +5,16 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Menu, Search, Sparkles, X } from 'lucide-react';
 import { EksploraLogoMark } from '@/components/layout/logo-mark';
+import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { siteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -113,75 +123,94 @@ function NavbarInner() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleSearchClick}
-            aria-label="Cari destinasi"
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-foreground transition-colors hover:bg-surface-muted"
-          >
-            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={handleSearchClick}
+                aria-label="Cari destinasi"
+                className="h-11 w-11 rounded-full bg-white text-foreground hover:bg-surface-muted"
+              >
+                <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Cari destinasi</TooltipContent>
+          </Tooltip>
 
-          <Link
-            href="/explore"
-            className="hidden h-10 shrink-0 items-center justify-center rounded-full bg-[var(--highlight)] px-5 text-sm font-bold text-foreground transition-colors hover:bg-[var(--highlight-hover)] sm:inline-flex"
+          <Button
+            asChild
+            variant="highlight"
+            className="hidden h-10 shrink-0 px-5 text-sm font-bold sm:inline-flex"
           >
-            Jelajahi Destinasi
-          </Link>
+            <Link href="/explore">Jelajahi Destinasi</Link>
+          </Button>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-foreground transition-colors hover:bg-surface-muted lg:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+                className="h-11 w-11 rounded-full bg-white text-foreground hover:bg-surface-muted lg:hidden"
+              >
+                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[86%] max-w-sm">
+              <SheetHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
+                <SheetTitle className="flex items-center gap-2 text-foreground">
+                  <EksploraLogoMark />
+                  <span className="text-xl font-bold leading-none tracking-tight">
+                    {siteConfig.appName}
+                  </span>
+                </SheetTitle>
+                <SheetDescription className="sr-only">
+                  Navigasi utama situs {siteConfig.appName}
+                </SheetDescription>
+              </SheetHeader>
+
+              <div className="px-4">
+                <nav aria-label="Navigasi mobile" className="flex flex-col gap-1">
+                  {NAV_LINKS.map((item) => {
+                    const isActive = item.match(pathname, currentType);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          'flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold',
+                          isActive
+                            ? 'bg-surface-muted text-primary'
+                            : 'text-muted-foreground hover:bg-surface-muted hover:text-foreground',
+                        )}
+                      >
+                        {item.hasSparkle && <Sparkles className="h-4 w-4" aria-hidden="true" />}
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+                <div className="mt-4 grid gap-2 border-t border-border pt-4">
+                  <Button asChild variant="highlight" className="h-11 px-5 text-sm font-bold">
+                    <Link href="/explore" onClick={() => setMobileOpen(false)}>
+                      Jelajahi Destinasi
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" className="h-11 px-5 text-sm font-semibold">
+                    <Link href="/admin/login" onClick={() => setMobileOpen(false)}>
+                      Portal Pengelola / CMS
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {mobileOpen && (
-        <div className="border-t border-border px-4 pb-6 pt-4 text-foreground lg:hidden">
-          <nav aria-label="Navigasi mobile" className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => {
-              const isActive = item.match(pathname, currentType);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold',
-                    isActive
-                      ? 'bg-white text-primary'
-                      : 'text-muted-foreground hover:bg-white',
-                  )}
-                >
-                  {item.hasSparkle && <Sparkles className="h-4 w-4" aria-hidden="true" />}
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="mt-4 grid gap-2 border-t border-border pt-4">
-            <Link
-              href="/explore"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--highlight)] px-5 text-sm font-bold text-foreground"
-            >
-              Jelajahi Destinasi
-            </Link>
-            <Link
-              href="/admin/login"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-semibold text-foreground hover:bg-white"
-            >
-              Portal Pengelola / CMS
-            </Link>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

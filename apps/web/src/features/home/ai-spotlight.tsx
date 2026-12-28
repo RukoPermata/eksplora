@@ -10,9 +10,18 @@ import type {
 } from '@eksplora/types';
 import gsap from 'gsap';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { DOMAIN_META_MAP, requestRecommendations } from '@/lib/tourism-api';
 import { siteConfig } from '@/lib/site-config';
-import { cn } from '@/lib/utils';
 
 const INTEREST_CHIPS = [
   { id: 'alam', label: 'Ekowisata' },
@@ -77,12 +86,6 @@ export function AiSpotlightSection({
       { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power2.out', clearProps: 'transform,opacity' },
     );
   }, [generationCount]);
-
-  const toggleInterest = (id: string) => {
-    setSelectedInterests((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -181,123 +184,148 @@ export function AiSpotlightSection({
           className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-6 sm:p-8 lg:col-span-7"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold tracking-[0.02em] text-foreground">
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="spotlight-type"
+                className="text-xs font-semibold tracking-[0.02em] text-foreground"
+              >
                 Jenis destinasi pilihan
-              </span>
-              <select
+              </Label>
+              <Select
                 value={preferredType}
-                onChange={(e) => setPreferredType(e.target.value as TourismItemType)}
-                className="h-11 w-full cursor-pointer rounded-md border border-border bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                onValueChange={(value) => setPreferredType(value as TourismItemType)}
               >
-                {TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <SelectTrigger id="spotlight-type" className="bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TYPE_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold tracking-[0.02em] text-foreground">
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="spotlight-budget"
+                className="text-xs font-semibold tracking-[0.02em] text-foreground"
+              >
                 Kisaran anggaran
-              </span>
-              <select
-                value={budgetMax}
-                onChange={(e) => setBudgetMax(Number(e.target.value))}
-                className="h-11 w-full cursor-pointer rounded-md border border-border bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              </Label>
+              <Select
+                value={String(budgetMax)}
+                onValueChange={(value) => setBudgetMax(Number(value))}
               >
-                {BUDGET_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <SelectTrigger id="spotlight-budget" className="bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {BUDGET_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={String(opt.value)}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold tracking-[0.02em] text-foreground">
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="spotlight-district"
+                className="text-xs font-semibold tracking-[0.02em] text-foreground"
+              >
                 Wilayah / Kecamatan
-              </span>
-              <select
-                value={districtSlug}
-                onChange={(e) => setDistrictSlug(e.target.value)}
-                className="h-11 w-full cursor-pointer rounded-md border border-border bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="all">Semua Kecamatan</option>
-                {districts.map((d) => (
-                  <option key={d.slug} value={d.slug}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              </Label>
+              <Select value={districtSlug} onValueChange={setDistrictSlug}>
+                <SelectTrigger id="spotlight-district" className="bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Kecamatan</SelectItem>
+                  {districts.map((d) => (
+                    <SelectItem key={d.slug} value={d.slug}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold tracking-[0.02em] text-foreground">
-                Profil rombongan
-              </span>
-              <select
-                value={travelGroup}
-                onChange={(e) => setTravelGroup(e.target.value as TravelGroup)}
-                className="h-11 w-full cursor-pointer rounded-md border border-border bg-background px-3.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="spotlight-group"
+                className="text-xs font-semibold tracking-[0.02em] text-foreground"
               >
-                {GROUP_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                Profil rombongan
+              </Label>
+              <Select
+                value={travelGroup}
+                onValueChange={(value) => setTravelGroup(value as TravelGroup)}
+              >
+                <SelectTrigger id="spotlight-group" className="bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {GROUP_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="flex flex-col gap-2.5">
             <span className="text-xs font-semibold tracking-[0.02em] text-foreground">
               Minat perjalanan
             </span>
-            <div className="flex flex-wrap gap-2">
-              {INTEREST_CHIPS.map((chip) => {
-                const active = selectedInterests.includes(chip.id);
-                return (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleInterest(chip.id)}
-                    className={cn(
-                      'inline-flex cursor-pointer items-center rounded-full px-4 py-2 text-xs font-semibold tracking-[0.025em] transition-colors duration-150',
-                      active
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border border-border bg-background text-foreground hover:bg-surface-muted',
-                    )}
-                  >
-                    {chip.label}
-                  </button>
-                );
-              })}
-            </div>
+            <ToggleGroup
+              type="multiple"
+              value={selectedInterests}
+              onValueChange={setSelectedInterests}
+              spacing={2}
+              className="flex flex-wrap gap-2"
+            >
+              {INTEREST_CHIPS.map((chip) => (
+                <ToggleGroupItem
+                  key={chip.id}
+                  value={chip.id}
+                  variant="outline"
+                  className="h-auto rounded-full px-4 py-2 text-xs font-semibold tracking-[0.025em] hover:bg-surface-muted data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                >
+                  {chip.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-            <button
+            <Button
               type="button"
+              variant="link"
               onClick={handleOpenFull}
-              className="cursor-pointer text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              className="h-auto p-0 text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
               Buka form preferensi lengkap →
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="lg"
               disabled={loading}
               onClick={() => void handleGenerate()}
-              className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+              className="h-12 px-7 text-sm"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span className="whitespace-nowrap">
                 {loading ? 'Menyaring Data...' : 'Buat Rekomendasi'}
               </span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
   /* Stitch Palette — Eksplora Tourism Platform */
@@ -10,28 +11,39 @@
   --terracotta-accessible: #974724;
   --dark-charcoal: #202824;
 
-  /* Semantic tokens (backward compatible across public & admin/CMS) */
-  --background: #faf9f5;
-  --foreground: #202824;
+  /* Shared semantic tokens — aligned with the redesigned home page */
+  --background: #ffffff;
+  --foreground: #152321;
   --surface: #ffffff;
-  --surface-muted: #f2e8d5;
-  --surface-container: #ece2ce;
-  --surface-container-high: #e2d8c4;
-  --surface-dim: #e7e2d8;
-  --primary: #123d32;
-  --primary-hover: #254e42;
+  --surface-muted: #e6f4fc;
+  --surface-container: #edf5f8;
+  --surface-container-high: #d7e8ef;
+  --surface-dim: #eef3f5;
+  --primary: #173b36;
+  --primary-hover: #25564f;
   --primary-foreground: #ffffff;
   --secondary: #287a59;
   --secondary-foreground: #ffffff;
-  --accent: #974724;
-  --accent-hover: #7d3a1d;
+  --accent: #236052;
+  --accent-hover: #174438;
   --accent-foreground: #ffffff;
-  --border: #c0c8c4;
-  --muted-foreground: #414845;
+  --border: #d8e1df;
+  --muted-foreground: #465955;
   --inverse-primary: #a4d0c0;
-  --ring: #123d32;
+  --ring: #173b36;
   --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
+  --highlight: #e0f878;
+  --highlight-hover: #cbed4e;
+
+  /* shadcn/ui aliases */
+  --card: #ffffff;
+  --card-foreground: #152321;
+  --popover: #ffffff;
+  --popover-foreground: #152321;
+  --muted: #eef3f5;
+  --input: #d8e1df;
+  --radius: 1rem;
 }
 
 @theme inline {
@@ -49,6 +61,10 @@
   --color-surface-container: var(--surface-container);
   --color-surface-container-high: var(--surface-container-high);
   --color-surface-dim: var(--surface-dim);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
@@ -58,14 +74,23 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-inverse-primary: var(--inverse-primary);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-hover: var(--highlight-hover);
 
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 html {
@@ -80,7 +105,8 @@ body {
 }
 
 .font-editorial {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.035em;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -111,6 +137,12 @@ body {
   --accent-hover: #174438;
   --border: #d8e1df;
   --muted-foreground: #465955;
+  --card: #ffffff;
+  --card-foreground: #152321;
+  --popover: #ffffff;
+  --popover-foreground: #152321;
+  --muted: #eef3f5;
+  --input: #d8e1df;
 }
 
 .public-theme .font-editorial {

@@ -13,6 +13,16 @@ import { Filter, RotateCcw, Search, SlidersHorizontal, Sparkles, X } from 'lucid
 import { TourismCard } from '@/components/tourism/tourism-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   DOMAIN_META_MAP,
   TOURISM_DOMAINS,
@@ -202,49 +212,49 @@ export function ExploreClient() {
           </p>
         </div>
 
-        <Link
-          href="/recommendations"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--highlight)] px-5 text-sm font-bold text-foreground transition-colors hover:bg-[var(--highlight-hover)]"
+        <Button
+          asChild
+          variant="highlight"
+          className="h-11 shrink-0 px-5 text-sm font-bold"
         >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          Bingung? Coba Rekomendasi AI
-        </Link>
+          <Link href="/recommendations">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            Bingung? Coba Rekomendasi AI
+          </Link>
+        </Button>
       </div>
 
       {/* Domain Tabs (6 Domain FR-01) */}
-      <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-2">
-        <button
-          type="button"
-          onClick={() => handleSelectType('ALL')}
-          className={cn(
-            'shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors',
-            selectedType === 'ALL'
-              ? 'bg-[var(--highlight)] text-foreground'
-              : 'border border-border bg-surface text-foreground hover:border-primary/40',
-          )}
+      <ToggleGroup
+        type="single"
+        value={selectedType}
+        onValueChange={(value) => {
+          if (value) handleSelectType(value as TourismItemType | 'ALL');
+        }}
+        spacing={2}
+        className="mt-6 flex w-full flex-nowrap items-center justify-start gap-2 overflow-x-auto pb-2"
+      >
+        <ToggleGroupItem
+          value="ALL"
+          variant="outline"
+          className="h-auto shrink-0 rounded-full px-4 py-2 text-xs font-semibold hover:border-primary/40 data-[state=on]:border-transparent data-[state=on]:bg-[var(--highlight)] data-[state=on]:text-foreground"
         >
           Semua ({totalAllDomains})
-        </button>
+        </ToggleGroupItem>
         {TOURISM_DOMAINS.map((domain) => {
           const count = master?.domainCounts[domain.type] ?? 0;
-          const active = selectedType === domain.type;
           return (
-            <button
+            <ToggleGroupItem
               key={domain.type}
-              type="button"
-              onClick={() => handleSelectType(domain.type)}
-              className={cn(
-                'shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors',
-                active
-                  ? 'bg-[var(--highlight)] text-foreground'
-                  : 'border border-border bg-surface text-foreground hover:border-primary/40',
-              )}
+              value={domain.type}
+              variant="outline"
+              className="h-auto shrink-0 rounded-full px-4 py-2 text-xs font-semibold hover:border-primary/40 data-[state=on]:border-transparent data-[state=on]:bg-[var(--highlight)] data-[state=on]:text-foreground"
             >
               {domain.label} ({count})
-            </button>
+            </ToggleGroupItem>
           );
         })}
-      </div>
+      </ToggleGroup>
 
       {/* Search + Sort Bar */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -254,13 +264,13 @@ export function ExploreClient() {
             className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
-          <input
+          <Input
             id="explore-search-input"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari Puncak Lawang, Maninjau, Itiak Lado Mudo, Ngarai Sianok..."
-            className="h-12 w-full rounded-2xl border border-border bg-surface pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="h-12 rounded-2xl bg-surface pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
           />
         </label>
 
@@ -275,18 +285,19 @@ export function ExploreClient() {
             Filter {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
           </Button>
 
-          <label className="flex items-center gap-2">
-            <span className="sr-only">Urutkan hasil</span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="h-12 cursor-pointer rounded-2xl border border-border bg-surface px-4 text-sm font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
+            <SelectTrigger
+              aria-label="Urutkan hasil"
+              className="h-12 w-auto min-w-[190px] rounded-2xl bg-surface px-4 text-sm font-medium"
             >
-              <option value="popular">Urutkan: Terpopuler</option>
-              <option value="rating">Rating Tertinggi</option>
-              <option value="price_asc">Harga Terendah</option>
-            </select>
-          </label>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="popular">Urutkan: Terpopuler</SelectItem>
+              <SelectItem value="rating">Rating Tertinggi</SelectItem>
+              <SelectItem value="price_asc">Harga Terendah</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -304,85 +315,90 @@ export function ExploreClient() {
               Penyaringan Lanjutan
             </h2>
             {activeFilterCount > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={resetFilters}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                className="h-auto gap-1 rounded-full px-0 py-0 text-xs font-semibold text-accent hover:bg-transparent hover:underline"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 Reset
-              </button>
+              </Button>
             )}
           </div>
 
           <div className="space-y-2">
-            <label
+            <Label
               htmlFor="district-filter"
               className="block text-xs font-semibold tracking-wider text-foreground uppercase"
             >
               Lokasi / Kecamatan
-            </label>
-            <select
-              id="district-filter"
-              value={districtSlug}
-              onChange={(e) => setDistrictSlug(e.target.value)}
-              className="h-11 w-full cursor-pointer rounded-xl border border-border bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none"
-            >
-              <option value="ALL">Semua Kecamatan</option>
-              {(master?.districts ?? []).map((district) => (
-                <option key={district.slug} value={district.slug}>
-                  {district.name}
-                </option>
-              ))}
-            </select>
+            </Label>
+            <Select value={districtSlug} onValueChange={setDistrictSlug}>
+              <SelectTrigger
+                id="district-filter"
+                className="h-11 rounded-xl bg-background px-3 text-sm"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Semua Kecamatan</SelectItem>
+                {(master?.districts ?? []).map((district) => (
+                  <SelectItem key={district.slug} value={district.slug}>
+                    {district.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
-            <label
+            <Label
               htmlFor="budget-filter"
               className="block text-xs font-semibold tracking-wider text-foreground uppercase"
             >
               Anggaran Maksimal
-            </label>
-            <select
-              id="budget-filter"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              className="h-11 w-full cursor-pointer rounded-xl border border-border bg-background px-3 text-sm text-foreground focus:border-primary focus:outline-none"
-            >
-              <option value="ALL">Semua Anggaran</option>
-              <option value="0">Gratis</option>
-              <option value="50000">Maksimal Rp50.000</option>
-              <option value="150000">Maksimal Rp150.000</option>
-              <option value="500000">Maksimal Rp500.000</option>
-            </select>
+            </Label>
+            <Select value={maxPrice} onValueChange={setMaxPrice}>
+              <SelectTrigger
+                id="budget-filter"
+                className="h-11 rounded-xl bg-background px-3 text-sm"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Semua Anggaran</SelectItem>
+                <SelectItem value="0">Gratis</SelectItem>
+                <SelectItem value="50000">Maksimal Rp50.000</SelectItem>
+                <SelectItem value="150000">Maksimal Rp150.000</SelectItem>
+                <SelectItem value="500000">Maksimal Rp500.000</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-3">
             <p className="text-xs font-semibold tracking-wider text-foreground uppercase">
               Fasilitas Tersedia
             </p>
-            <div className="flex flex-wrap gap-2">
-              {(master?.facilities ?? []).map((facility) => {
-                const active = selectedFacilities.includes(facility.slug);
-                return (
-                  <button
-                    key={facility.slug}
-                    type="button"
-                    onClick={() => toggleFacility(facility.slug)}
-                    aria-pressed={active}
-                    className={cn(
-                      'cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-                      active
-                        ? 'bg-[var(--highlight)] text-foreground'
-                        : 'border border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
-                    )}
-                  >
-                    {facility.name}
-                  </button>
-                );
-              })}
-            </div>
+            <ToggleGroup
+              type="multiple"
+              value={selectedFacilities}
+              onValueChange={setSelectedFacilities}
+              spacing={2}
+              className="flex flex-wrap gap-2"
+            >
+              {(master?.facilities ?? []).map((facility) => (
+                <ToggleGroupItem
+                  key={facility.slug}
+                  value={facility.slug}
+                  variant="outline"
+                  className="h-auto rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground data-[state=on]:border-transparent data-[state=on]:bg-[var(--highlight)] data-[state=on]:text-foreground"
+                >
+                  {facility.name}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
           </div>
         </aside>
 
@@ -406,14 +422,16 @@ export function ExploreClient() {
                   return (
                     <Badge key={slug} variant="primary" className="gap-1">
                       {label}
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon"
                         onClick={() => toggleFacility(slug)}
                         aria-label={`Hapus filter ${label}`}
-                        className="cursor-pointer hover:text-accent"
+                        className="h-3 w-3 rounded-full p-0 text-current hover:bg-transparent hover:text-accent"
                       >
                         <X className="h-3 w-3" />
-                      </button>
+                      </Button>
                     </Badge>
                   );
                 })}
@@ -455,13 +473,12 @@ export function ExploreClient() {
                 <Button type="button" variant="outline" onClick={resetFilters}>
                   Reset Semua Filter
                 </Button>
-                <Link
-                  href="/recommendations"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-                >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  Tanya Rekomendasi AI
-                </Link>
+                <Button asChild variant="primary" className="h-11 px-6">
+                  <Link href="/recommendations">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    Tanya Rekomendasi AI
+                  </Link>
+                </Button>
               </div>
             </div>
           )}

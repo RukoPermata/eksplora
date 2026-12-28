@@ -7,6 +7,8 @@ import { ArrowLeft, Compass, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { siteConfig } from '@/lib/site-config';
 
 export default function AdminLoginPage() {
@@ -45,9 +47,9 @@ export default function AdminLoginPage() {
           <CardContent className="p-6 sm:p-8">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label htmlFor="admin-email" className="block text-xs font-semibold text-foreground">
+                <Label htmlFor="admin-email" className="block text-xs font-semibold text-foreground">
                   Email Pengelola
-                </label>
+                </Label>
                 <Input
                   id="admin-email"
                   type="email"
@@ -58,12 +60,12 @@ export default function AdminLoginPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label
+                <Label
                   htmlFor="admin-password"
                   className="block text-xs font-semibold text-foreground"
                 >
                   Kata Sandi
-                </label>
+                </Label>
                 <div className="relative">
                   <Input
                     id="admin-password"
@@ -73,14 +75,23 @@ export default function AdminLoginPage() {
                     className="pr-11"
                     required
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                        className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-lg text-muted-foreground hover:bg-surface-muted"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="left">
+                      {showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    </TooltipContent>
+                  </Tooltip>
                 </div>
               </div>
 

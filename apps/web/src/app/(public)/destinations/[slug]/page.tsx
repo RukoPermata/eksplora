@@ -15,6 +15,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { TourismCard } from '@/components/tourism/tourism-card';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ApiClientError } from '@/lib/api-client';
@@ -70,14 +71,18 @@ export default async function DestinationDetailPage({ params }: DestinationDetai
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
 
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
-          <Link
-            href={`/explore?type=${item.itemType}`}
+          <Button
+            asChild
+            variant="outline-light"
+            size="sm"
             data-gsap="hero-item"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+            className="h-auto border-white/25 bg-black/35 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Kembali ke {domain.label}
-          </Link>
+            <Link href={`/explore?type=${item.itemType}`}>
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Kembali ke {domain.label}
+            </Link>
+          </Button>
 
           <div data-gsap="hero-item" className="mt-4 flex flex-wrap items-center gap-2">
             <Badge variant="glass">{domain.label}</Badge>
@@ -311,19 +316,17 @@ export default async function DestinationDetailPage({ params }: DestinationDetai
               </div>
 
               <div className="space-y-2.5">
-                <Link
-                  href={`/recommendations?interests=${encodeURIComponent(item.tags.slice(0, 2).join(','))}`}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-                >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  Cari Kombinasi Rute dengan AI
-                </Link>
-                <Link
-                  href="/explore"
-                  className="inline-flex h-11 w-full items-center justify-center rounded-full border border-border bg-surface px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
-                >
-                  Lihat Destinasi Lainnya
-                </Link>
+                <Button asChild variant="primary" className="h-11 w-full px-5">
+                  <Link
+                    href={`/recommendations?interests=${encodeURIComponent(item.tags.slice(0, 2).join(','))}`}
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    Cari Kombinasi Rute dengan AI
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 w-full px-5">
+                  <Link href="/explore">Lihat Destinasi Lainnya</Link>
+                </Button>
               </div>
             </CardContent>
           </Card>
