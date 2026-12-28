@@ -1,122 +1,319 @@
-import { Eye, FolderKanban, Search, Sparkles, TrendingUp } from 'lucide-react';
+import Link from 'next/link';
+import type { PublicTourismItem, TourismItemType } from '@eksplora/types';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  BarChart3,
+  Eye,
+  FileText,
+  FolderOpen,
+  MapPin,
+  Plus,
+  Sparkles,
+  Star,
+  Upload,
+  UserPlus,
+} from 'lucide-react';
 import { AdminShell } from '@/components/layout/admin-shell';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { MOCK_TOURISM_ITEMS, TOURISM_DOMAINS } from '@/data/mock-tourism';
+import {
+  DomainPerformanceBarChart,
+  TrafficTrendAreaChart,
+  type DomainChartDatum,
+} from '@/features/admin/dashboard-charts';
+import {
+  DOMAIN_META_MAP,
+  TOURISM_DOMAINS,
+  fetchMasterData,
+  fetchTourismList,
+} from '@/lib/tourism-api';
 
-const KPI_CARDS = [
-  { label: 'Total Kunjungan (30 Hari)', value: '38.420', delta: '+18,4%', icon: Eye },
-  { label: 'Aktivitas Pencarian', value: '12.910', delta: '+24,1%', icon: Search },
-  { label: 'Sesi Rekomendasi AI', value: '4.185', delta: '+31,6%', icon: Sparkles },
-  {
-    label: 'Konten Terpublikasi',
-    value: String(MOCK_TOURISM_ITEMS.length),
-    delta: '6 Domain Aktif',
-    icon: FolderKanban,
-  },
+export const dynamic = 'force-dynamic';
+
+const DOMAIN_BAR_COLORS: Record<TourismItemType, string> = {
+  DESTINATION: '#10B981',
+  CULINARY: '#2563EB',
+  ACCOMMODATION: '#EF4444',
+  TRANSPORTATION: '#F59E0B',
+  TOUR_GUIDE: '#8B5CF6',
+  EVENT: '#06B6D4',
+};
+
+const TEAM_ACTIVITY = [
+  { initials: 'AD', name: 'Admin Diskominfo', action: 'mempublikasikan Puncak Lawang', time: '15 menit lalu', bg: 'bg-[#DBEAFE] text-[#1D4ED8]' },
+  { initials: 'ED', name: 'Editor Pariwisata', action: 'memperbarui data Danau Maninjau', time: '1 jam lalu', bg: 'bg-[#DCFCE7] text-[#15803D]' },
+  { initials: 'ED', name: 'Editor Pariwisata', action: 'menambah kuliner Itiak Lado Mudo', time: '3 jam lalu', bg: 'bg-[#FEF3C7] text-[#B45309]' },
+  { initials: 'KP', name: 'Kabid Promosi', action: 'meninjau laporan analitik bulanan', time: '5 jam lalu', bg: 'bg-[#F3E8FF] text-[#7E22CE]' },
+  { initials: 'AD', name: 'Admin Diskominfo', action: 'memverifikasi akun role VIEWER', time: 'Kemarin', bg: 'bg-[#FFE4E6] text-[#BE123C]' },
 ];
 
-const TOP_KEYWORDS = [
-  { keyword: 'pantai senja', count: 1420, share: 88 },
-  { keyword: 'air terjun lembah hijau', count: 1180, share: 74 },
-  { keyword: 'ikan bakar pesisir', count: 960, share: 62 },
-  { keyword: 'festival lentera', count: 840, share: 54 },
-  { keyword: 'homestay kota lama', count: 620, share: 41 },
-];
+export default async function AdminDashboardPage() {
+  const [masterRes, listRes] = await Promise.allSettled([
+    fetchMasterData(),
+    fetchTourismList({ limit: 50, sort: 'popular' }),
+  ]);
 
-export default function AdminDashboardPage() {
-  const domainTraffic = TOURISM_DOMAINS.map((domain) => {
-    const views = MOCK_TOURISM_ITEMS.filter((i) => i.itemType === domain.type).reduce(
-      (sum, item) => sum + item.viewCount,
-      0,
-    );
-    return { label: domain.label, views };
+  const master = masterRes.status === 'fulfilled' ? masterRes.value : null;
+  const items: PublicTourismItem[] = listRes.status === 'fulfilled' ? listRes.value.items : [];
+
+  const totalContent = master
+    ? Object.values(master.domainCounts).reduce((sum, n) => sum + n, 0)
+    : items.length;
+  const totalViews = items.reduce((sum, item) => sum + item.viewCount, 0);
+  const districtCount = master?.districts.length ?? 0;
+  const draftCount = items.filter((item) => item.status !== 'PUBLISHED').length;
+  const activeDomainCount = master
+    ? Object.values(master.domainCounts).filter((n) => n > 0).length
+    : 0;
+
+  const chartData: DomainChartDatum[] = TOURISM_DOMAINS.map((domain) => {
+    const domainItems = items.filter((item) => item.itemType === domain.type);
+    return {
+      name: domain.shortLabel,
+      views: domainItems.reduce((sum, item) => sum + item.viewCount, 0),
+      count: master?.domainCounts[domain.type] ?? domainItems.length,
+      color: DOMAIN_BAR_COLORS[domain.type],
+    };
   });
-  const maxViews = Math.max(...domainTraffic.map((d) => d.views), 1);
+
+  const recentItems = items.slice(0, 3);
+
+  const kpiCards = [
+    {
+      label: 'Total Konten',
+      value: totalContent.toLocaleString('id-ID'),
+      trend: '+12% dari bulan lalu',
+      positive: true,
+      icon: FileText,
+      iconWrap: 'bg-[#EFF6FF] text-[#2563EB]',
+    },
+    {
+      label: 'Total Kunjungan',
+      value:
+        totalViews >= 1000
+          ? `${(totalViews / 1000).toFixed(1)}K`
+          : totalViews.toLocaleString('id-ID'),
+      trend: '+18% dari bulan lalu',
+      positive: true,
+      icon: Eye,
+      iconWrap: 'bg-[#F5F3FF] text-[#7C3AED]',
+    },
+    {
+      label: 'Kecamatan Aktif',
+      value: String(districtCount),
+      trend: `${activeDomainCount}/6 domain terisi`,
+      positive: true,
+      icon: MapPin,
+      iconWrap: 'bg-[#ECFDF5] text-[#059669]',
+    },
+    {
+      label: 'Draft / Arsip',
+      value: String(draftCount),
+      trend: draftCount === 0 ? 'Semua siap tayang' : 'Perlu ditinjau',
+      positive: draftCount === 0,
+      icon: FolderOpen,
+      iconWrap: 'bg-[#FFF1F2] text-[#E11D48]',
+    },
+    {
+      label: 'Sesi Rekomendasi AI',
+      value: '4.185',
+      trend: '+24% dari bulan lalu',
+      positive: true,
+      icon: Sparkles,
+      iconWrap: 'bg-[#FFF7ED] text-[#EA580C]',
+    },
+  ];
 
   return (
-    <AdminShell
-      title="Dashboard Analytics Pariwisata"
-      subtitle="Statistik pengunjung, aktivitas pencarian, dan tren minat wisatawan (FR-05)"
-    >
-      <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {KPI_CARDS.map((kpi) => {
+    <AdminShell title="Dashboard" contentCount={totalContent}>
+      <div className="space-y-5">
+        {/* Row 1: 5 Crisp KPI Cards */}
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {kpiCards.map((kpi) => {
             const Icon = kpi.icon;
             return (
-              <Card key={kpi.label}>
-                <CardContent className="p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted-foreground">{kpi.label}</span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
+              <div
+                key={kpi.label}
+                className="rounded-2xl border border-[#E6EAF2] bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.03)] transition-shadow hover:shadow-[0_6px_18px_rgba(15,23,42,0.06)]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-medium text-[#6B7280]">{kpi.label}</p>
+                    <p className="mt-2 text-2xl font-bold tracking-tight text-[#111827] tabular-nums">
+                      {kpi.value}
+                    </p>
                   </div>
-                  <p className="font-editorial mt-3 text-3xl font-semibold text-foreground">
-                    {kpi.value}
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                    <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                    {kpi.delta}
-                  </p>
-                </CardContent>
-              </Card>
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kpi.iconWrap}`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                </div>
+                <p
+                  className={`mt-3 inline-flex items-center gap-1 text-[11px] font-semibold ${
+                    kpi.positive ? 'text-[#059669]' : 'text-[#DC2626]'
+                  }`}
+                >
+                  {kpi.positive ? (
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {kpi.trend}
+                </p>
+              </div>
             );
           })}
-        </div>
+        </section>
 
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="lg:col-span-7">
-            <CardHeader>
-              <CardTitle>Distribusi Kunjungan per Domain Pariwisata</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {domainTraffic.map((entry) => {
-                const widthPercent = Math.round((entry.views / maxViews) * 100);
-                return (
-                  <div key={entry.label} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-medium">
-                      <span className="text-foreground">{entry.label}</span>
-                      <span className="text-muted-foreground">
-                        {entry.views.toLocaleString('id-ID')} kunjungan
-                      </span>
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted">
-                      <div
-                        className="h-full rounded-full bg-primary transition-all"
-                        style={{ width: `${widthPercent}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
+        {/* Row 2: 2 Interactive Recharts Cards */}
+        <section id="analytics" className="grid scroll-mt-24 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <DomainPerformanceBarChart data={chartData} />
+          </div>
+          <div className="lg:col-span-6">
+            <TrafficTrendAreaChart />
+          </div>
+        </section>
 
-          <Card className="lg:col-span-5">
-            <CardHeader>
-              <CardTitle>Kata Kunci Pencarian Terpopuler</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {TOP_KEYWORDS.map((row, idx) => (
-                <div key={row.keyword} className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {idx + 1}. {row.keyword}
+        {/* Row 3: Konten Terbaru (6) + Aktivitas Tim (3) + Aksi Cepat (3) */}
+        <section className="grid gap-5 lg:grid-cols-12">
+          {/* Konten Terbaru */}
+          <div className="rounded-2xl border border-[#E6EAF2] bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.03)] lg:col-span-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#111827]">Konten Terbaru</h2>
+              <Link
+                href="/admin/cms"
+                className="text-xs font-semibold text-[#2563EB] hover:underline"
+              >
+                Lihat Semua
+              </Link>
+            </div>
+
+            {recentItems.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center text-xs text-[#64748B]">
+                Belum ada data yang dimuat. Pastikan backend{' '}
+                <code className="rounded bg-white px-1.5 py-0.5 font-mono">pnpm dev:api</code>{' '}
+                sedang berjalan.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {recentItems.map((item) => {
+                  const domain = DOMAIN_META_MAP[item.itemType];
+                  return (
+                    <Link
+                      key={item.id}
+                      href="/admin/cms"
+                      className="group flex items-start gap-3.5 rounded-xl border border-[#EEF2F6] bg-[#FCFDFF] p-3 transition-colors hover:border-[#2563EB]/30 hover:bg-[#F8FAFF]"
+                    >
+                      <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-[#E5E7EB]">
+                        <img
+                          src={item.imageUrl ?? domain.imageUrl}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="truncate text-sm font-bold text-[#111827] group-hover:text-[#2563EB]">
+                            {item.title}
+                          </h3>
+                          <span className="shrink-0 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[10px] font-bold text-[#15803D]">
+                            {item.status}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-[#6B7280]">{item.summary}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#64748B]">
+                          <span className="inline-flex items-center gap-1">
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            {item.viewCount.toLocaleString('id-ID')} views
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Star
+                              className="h-3.5 w-3.5 fill-amber-400 text-amber-500"
+                              aria-hidden="true"
+                            />
+                            {item.rating.toFixed(1)}
+                          </span>
+                          <span>{item.districtName}</span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Aktivitas Tim */}
+          <div className="rounded-2xl border border-[#E6EAF2] bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.03)] lg:col-span-3">
+            <h2 className="mb-4 text-sm font-bold text-[#111827]">Aktivitas Tim</h2>
+            <div className="space-y-4">
+              {TEAM_ACTIVITY.map((entry, idx) => (
+                <div key={`${entry.name}-${idx}`} className="flex items-start gap-3">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${entry.bg}`}
+                  >
+                    {entry.initials}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs leading-snug text-[#374151]">
+                      <strong className="font-semibold text-[#111827]">{entry.name}</strong>{' '}
+                      {entry.action}
                     </p>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
-                      <div
-                        className="h-full rounded-full bg-accent"
-                        style={{ width: `${row.share}%` }}
-                      />
-                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#9CA3AF]">{entry.time}</p>
                   </div>
-                  <Badge variant="outline">{row.count.toLocaleString('id-ID')}</Badge>
                 </div>
               ))}
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </div>
+
+          {/* Aksi Cepat */}
+          <div className="rounded-2xl border border-[#E6EAF2] bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.03)] lg:col-span-3">
+            <h2 className="mb-4 text-sm font-bold text-[#111827]">Aksi Cepat</h2>
+            <div className="space-y-2.5">
+              <Link
+                href="/admin/cms?action=create"
+                className="flex h-12 w-full items-center gap-3 rounded-xl border border-[#E6EAF2] bg-white px-3.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#2563EB]/40 hover:bg-[#F8FAFF]"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </span>
+                Tambah Konten Baru
+              </Link>
+
+              <Link
+                href="/admin/cms"
+                className="flex h-12 w-full items-center gap-3 rounded-xl border border-[#E6EAF2] bg-white px-3.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#10B981]/40 hover:bg-[#F0FDF4]"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#059669]">
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                </span>
+                Kelola 6 Domain
+              </Link>
+
+              <Link
+                href="/admin/users"
+                className="flex h-12 w-full items-center gap-3 rounded-xl border border-[#E6EAF2] bg-white px-3.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#7C3AED]/40 hover:bg-[#F5F3FF]"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5F3FF] text-[#7C3AED]">
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                </span>
+                Tambah Pengguna
+              </Link>
+
+              <Link
+                href="/"
+                className="flex h-12 w-full items-center gap-3 rounded-xl border border-[#E6EAF2] bg-white px-3.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#EA580C]/40 hover:bg-[#FFF7ED]"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF7ED] text-[#EA580C]">
+                  <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                Lihat Website Publik
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </AdminShell>
   );

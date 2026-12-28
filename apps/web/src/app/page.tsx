@@ -98,15 +98,15 @@ export default async function HomePage() {
     <HomeMotionOrchestrator>
       <div id="top" className="public-theme flex min-h-screen flex-col bg-background text-foreground">
         {/* A. Navigation Bar */}
-        <Navbar />
+        <Navbar transparentOnTop />
 
-        <main className="flex-1 pt-20">
+        <main className="flex-1">
           {/* B. Hero Section */}
-          <section className="relative mx-4 flex min-h-[min(72svh,760px)] items-center overflow-hidden rounded-[28px] bg-dark-charcoal py-14 sm:mx-6 lg:mx-8">
+          <section className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-dark-charcoal pb-16 pt-28">
             <div
               data-gsap="parallax-bg"
               data-parallax-speed="10"
-              className="pointer-events-none absolute -top-[8%] left-0 h-[116%] w-full will-change-transform"
+              className="pointer-events-none absolute -top-[10%] left-0 h-[120%] w-full will-change-transform"
             >
               <img
                 src={HERO_IMAGE}
@@ -116,7 +116,7 @@ export default async function HomePage() {
               />
             </div>
             <div
-              className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/60 to-slate-950/55"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-950/50 to-slate-950/65"
               aria-hidden="true"
             />
 
