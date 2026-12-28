@@ -8,7 +8,7 @@ import type {
   PublicTourismItem,
   UserRole,
 } from '@eksplora/types';
-import { apiFetch } from '@/lib/api-client';
+import { apiFetch, setClientAccessToken } from '@/lib/api-client';
 
 export async function loginAdmin(email: string, password: string): Promise<AuthLoginPayload> {
   const res = await apiFetch<AuthLoginPayload>('/auth/login', {
@@ -16,14 +16,19 @@ export async function loginAdmin(email: string, password: string): Promise<AuthL
     body: JSON.stringify({ email, password }),
     cache: 'no-store',
   });
+  setClientAccessToken(res.data.accessToken);
   return res.data;
 }
 
 export async function logoutAdmin(): Promise<void> {
-  await apiFetch<{ loggedOut: true }>('/auth/logout', {
-    method: 'POST',
-    cache: 'no-store',
-  });
+  try {
+    await apiFetch<{ loggedOut: true }>('/auth/logout', {
+      method: 'POST',
+      cache: 'no-store',
+    });
+  } finally {
+    setClientAccessToken(null);
+  }
 }
 
 export async function fetchCurrentAdmin(): Promise<AuthUser> {

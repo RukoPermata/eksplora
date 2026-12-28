@@ -35,10 +35,11 @@ export class AuthController {
     const ua = req.headers['user-agent'];
     const result = await this.authService.login(dto.email, dto.password, ip, ua);
 
+    const isProd = process.env.NODE_ENV === 'production';
     res.cookie(AUTH_COOKIE_NAME, result.accessToken, {
       httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      sameSite: isProd ? 'none' : 'lax',
+      secure: isProd,
       path: '/',
       maxAge: SESSION_TTL_MS,
     });
@@ -72,7 +73,12 @@ export class AuthController {
 
     await this.authService.logout(sessionId, userId, req.ip || req.socket.remoteAddress);
 
-    res.clearCookie(AUTH_COOKIE_NAME, { path: '/' });
+    const isProd = process.env.NODE_ENV === 'production';
+    res.clearCookie(AUTH_COOKIE_NAME, {
+      path: '/',
+      sameSite: isProd ? 'none' : 'lax',
+      secure: isProd,
+    });
 
     return {
       success: true,
