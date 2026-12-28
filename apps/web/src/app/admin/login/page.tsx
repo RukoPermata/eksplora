@@ -55,7 +55,7 @@ function AdminLoginForm() {
         <div>
           <h2 className="text-xl font-bold text-[#111827]">Masuk ke CMS</h2>
           <p className="text-xs text-[#6B7280]">
-            Portal Pengelola {siteConfig.appName} — {siteConfig.regionName}
+            Portal Pengelola {siteConfig.appName} - {siteConfig.regionName}
           </p>
         </div>
       </div>
